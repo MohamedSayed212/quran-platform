@@ -1,18 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Bell, Sun, Moon, User, Menu } from "lucide-react";
+import { Search, Bell, Sun, Moon, User, Menu, PanelLeft } from "lucide-react";
 
 type HeaderProps = {
   onMenuClick: () => void;
+  onToggleSidebar: () => void;
 };
 
-const Header = ({ onMenuClick }: HeaderProps) => {
+const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
   const [isDark, setIsDark] = useState(false);
 
   return (
     <header className="sticky top-0 z-20 min-h-20 w-full bg-[#F9F7F2] border-b border-[#ECEAE4] flex items-center justify-between px-4 sm:px-6 py-3 gap-3 sm:gap-4">
       <div className="flex items-center gap-3">
+        <button
+          onClick={onToggleSidebar}
+          className="hidden md:flex text-[#1A1A1A] hover:text-[#D4AF37]"
+        >
+          <PanelLeft size={20} />
+        </button>
         <button
           onClick={onMenuClick}
           className="md:hidden text-[#1A1A1A] hover:text-[#D4AF37]"

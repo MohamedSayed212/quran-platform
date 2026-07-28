@@ -65,7 +65,7 @@ const tafsirSources = [
 
 export default function QuranPage() {
   const [readingMode, setReadingMode] = useState<"mushaf" | "verse">("mushaf");
-  const [fontSize, setFontSize] = useState(44);
+  const [fontSize, setFontSize] = useState(35);
   const [arabicFont, setArabicFont] = useState(arabicFonts[0]);
   const [bookmarked, setBookmarked] = useState<number[]>([]);
 
@@ -116,8 +116,8 @@ export default function QuranPage() {
   return (
     <div className="flex bg-[#F9F7F2] h-full">
       <div className="flex-1 flex flex-col overflow-y-auto">
-        <div className="flex-1 px-6 py-16">
-          <div className="max-w-[820px] mx-auto">
+        <div className="flex-1 px-6 pt-16 pb-32">
+          <div className="w-full max-w-[800px] mx-auto">
             <div className="text-center">
               <h1
                 dir="rtl"
