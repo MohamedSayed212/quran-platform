@@ -45,16 +45,16 @@ const SideBar = () => {
               href={item.href}
               className={`relative flex items-center gap-3 pl-5 pr-4 py-2.5 rounded-[16px] font-['JetBrains_Mono',_monospace] text-sm transition-colors ${
                 isActive
-                  ? "text-[#D4AF37] font-semibold"
+                  ? "text-[#8B6F1E] font-semibold"
                   : "text-[#706F6C] hover:bg-[#F0EEE7]"
               }`}
             >
               {isActive && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-[3px] rounded-full bg-[#D4AF37]" />
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-[3px] rounded-full bg-[#8B6F1E]" />
               )}
               <Icon
                 size={18}
-                className={isActive ? "text-[#D4AF37]" : "text-[#706F6C]"}
+                className={isActive ? "text-[#6f5918]" : "text-[#706F6C]"}
               />
               {item.label}
             </Link>
