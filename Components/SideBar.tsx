@@ -1,0 +1,84 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  LayoutDashboard,
+  BookOpen,
+  BookMarked,
+  Bot,
+  Headphones,
+  Bookmark,
+  Settings,
+  User,
+} from "lucide-react";
+
+const navItems = [
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Quran", href: "/quran", icon: BookOpen },
+  { label: "Tafsir", href: "/tafsir", icon: BookMarked },
+  { label: "AI Assistant", href: "/ai-assistant", icon: Bot },
+  { label: "Audio", href: "/audio", icon: Headphones },
+  { label: "Bookmarks", href: "/bookmarks", icon: Bookmark },
+  { label: "Settings", href: "/settings", icon: Settings },
+];
+
+const SideBar = () => {
+  const pathname = usePathname();
+
+  return (
+    <div className="w-[260px] shrink-0 h-full bg-[#F9F7F2] border-r border-[#ECEAE4] flex flex-col">
+      <div className="h-20 flex items-center px-6">
+        <span className="font-['Plus_Jakarta_Sans',_sans-serif] text-xl font-bold text-[#1A1A1A]">
+          Al-Qur&apos;an
+        </span>
+      </div>
+
+      <nav className="flex-1 px-3 space-y-1">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`relative flex items-center gap-3 pl-5 pr-4 py-2.5 rounded-[16px] font-['JetBrains_Mono',_monospace] text-sm transition-colors ${
+                isActive
+                  ? "text-[#D4AF37] font-semibold"
+                  : "text-[#706F6C] hover:bg-[#F0EEE7]"
+              }`}
+            >
+              {isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-[3px] rounded-full bg-[#D4AF37]" />
+              )}
+              <Icon
+                size={18}
+                className={isActive ? "text-[#D4AF37]" : "text-[#706F6C]"}
+              />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-[#ECEAE4]">
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="w-9 h-9 rounded-full bg-[#D4AF37] flex items-center justify-center text-white shrink-0">
+            <User size={18} />
+          </div>
+          <div className="min-w-0">
+            <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm font-semibold text-[#1A1A1A] truncate">
+              Abdullah
+            </p>
+            <p className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] truncate">
+              Premium Member
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SideBar;
