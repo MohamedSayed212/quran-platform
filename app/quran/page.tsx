@@ -2,44 +2,8 @@
 import { useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { Play, Pause, SkipBack, SkipForward, Repeat1, X } from "lucide-react";
-import { getQuran, QuranResponse } from "@/lib/quran";
+import { getQuran, Surah } from "@/lib/quran";
 import { ReadingModeContext } from "@/Components/AppShell";
-
-const verses = [
-  { number: 1, marker: "١", text: "الٓمٓ" },
-  {
-    number: 2,
-    marker: "٢",
-    text: "ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
-  },
-  {
-    number: 3,
-    marker: "٣",
-    text: "ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ",
-  },
-  {
-    number: 4,
-    marker: "٤",
-    text: "وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ",
-  },
-  {
-    number: 5,
-    marker: "٥",
-    text: "أُو۟لَـٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ",
-  },
-  {
-    number: 6,
-    marker: "٦",
-    text: "إِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَآءٌ عَلَيْهِمْ ءَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ",
-  },
-  {
-    number: 7,
-    marker: "٧",
-    text: "خَتَمَ ٱللَّهُ عَلَىٰ قُلُوبِهِمْ وَعَلَىٰ سَمْعِهِمْ ۖ وَعَلَىٰٓ أَبْصَـٰرِهِمْ غِشَـٰوَةٌ ۖ وَلَهُمْ عَذَابٌ عَظِيمٌ",
-  },
-];
-
-const totalVerses = 286;
 
 const arabicFonts = [
   "Amiri Quran",
@@ -58,15 +22,25 @@ export default function QuranPage() {
   // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
   const { readingMode: focusMode, setReadingMode: setFocusMode } =
     useContext(ReadingModeContext);
-  const [quran, setQuran] = useState<QuranResponse | null>(null);
+  // Quran data from the API
+  const [surahs, setSurahs] = useState<Surah[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [selectedSurahNumber, setSelectedSurahNumber] = useState(1);
+
   useEffect(() => {
     async function loadQuran() {
-      const quran = await getQuran();
-      setQuran(quran.data.surahs);
+      try {
+        const response = await getQuran();
+        setSurahs(response.data.surahs);
+      } catch {
+        setError(true);
+      }
+      setLoading(false);
     }
     loadQuran();
   }, []);
-  console.log(quran);
+
   const [readingMode, setReadingMode] = useState<"mushaf" | "verse">("mushaf");
   const [fontSize, setFontSize] = useState(35);
   const [arabicFont, setArabicFont] = useState(arabicFonts[0]);
@@ -117,6 +91,18 @@ export default function QuranPage() {
     setPopoverIndex(index);
   };
 
+  // switching surah clears anything pointing at the old surah's verses
+  const selectSurah = (number: number) => {
+    setSelectedSurahNumber(number);
+    setSelectedVerse(null);
+    setPopoverIndex(null);
+    setTafsirOpen(false);
+    setTafsirVerseIndex(0);
+    setPlayingIndex(0);
+    setIsPlaying(false);
+    setProgress(0);
+  };
+
   // close the popover when the user presses Escape
   useEffect(() => {
     if (popoverIndex === null) return;
@@ -129,8 +115,56 @@ export default function QuranPage() {
 
   const activeVerse = selectedVerse;
 
+  // the surah currently being read, and its ayahs
+  const surah = surahs.find((s) => s.number === selectedSurahNumber);
+  const verses = surah ? surah.ayahs : [];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full bg-[#F9F7F2] font-['JetBrains_Mono',_monospace] text-sm text-[#706F6C]">
+        Loading the Quran...
+      </div>
+    );
+  }
+
+  if (error || !surah) {
+    return (
+      <div className="flex items-center justify-center h-full bg-[#F9F7F2] font-['JetBrains_Mono',_monospace] text-sm text-[#706F6C]">
+        Could not load the Quran. Please try again later.
+      </div>
+    );
+  }
+
   return (
     <div className="flex bg-[#F9F7F2] h-full">
+      {!focusMode && (
+        <aside className="w-[240px] shrink-0 h-full overflow-y-auto border-r border-[#ECEAE4] p-3">
+          {surahs.map((item) => (
+            <button
+              key={item.number}
+              onClick={() => selectSurah(item.number)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-left transition-colors ${
+                item.number === selectedSurahNumber
+                  ? "bg-[#D4AF37]/10"
+                  : "hover:bg-[#F0EEE7]"
+              }`}
+            >
+              <span className="font-['JetBrains_Mono',_monospace] text-[11px] text-[#8B6F1E] w-6 shrink-0">
+                {item.number}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm text-[#1A1A1A] truncate">
+                  {item.englishName}
+                </span>
+                <span className="block font-['JetBrains_Mono',_monospace] text-[11px] text-[#706F6C]">
+                  {item.ayahs.length} verses
+                </span>
+              </span>
+            </button>
+          ))}
+        </aside>
+      )}
+
       <div className="flex-1 flex flex-col overflow-y-auto">
         <div className="flex-1 px-6 pt-16 pb-32">
           <div className="w-full max-w-[800px] mx-auto">
@@ -140,10 +174,10 @@ export default function QuranPage() {
                 className="text-4xl font-semibold text-[#1A1A1A]"
                 style={{ fontFamily: arabicFont }}
               >
-                سورة البقرة
+                {surah.name}
               </h1>
               <p className="mt-2 font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] tracking-wide">
-                AL-BAQARAH · {totalVerses} VERSES
+                {surah.englishName.toUpperCase()} · {verses.length} VERSES
               </p>
             </div>
 
@@ -222,16 +256,16 @@ export default function QuranPage() {
                   letterSpacing: "0.01em",
                 }}
               >
-                {verses.map((verse, index) => (
+                {verses.map((ayah, index) => (
                   <span
-                    key={verse.number}
+                    key={ayah.number}
                     onClick={() => selectVerse(index)}
                     className={`relative cursor-pointer rounded-lg transition-colors [-webkit-box-decoration-break:clone] [box-decoration-break:clone] ${
                       selectedVerse === index ? "bg-[#D4AF37]/15" : ""
                     }`}
                   >
-                    {verse.text}
-                    <span className="text-[#8B6F1E] mx-1">{`﴿${verse.marker}﴾`}</span>{" "}
+                    {ayah.text}
+                    <span className="text-[#8B6F1E] mx-1">{`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}</span>{" "}
                     {popoverIndex === index && (
                       <>
                         {/* invisible overlay: clicking outside the popover closes it */}
@@ -270,9 +304,9 @@ export default function QuranPage() {
               </p>
             ) : (
               <div className="mt-20 mb-10">
-                {verses.map((verse, index) => (
+                {verses.map((ayah, index) => (
                   <div
-                    key={verse.number}
+                    key={ayah.number}
                     onClick={() => selectVerse(index)}
                     className={`relative cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-[#ECEAE4] last:border-b-0 ${
                       selectedVerse === index ? "bg-[#D4AF37]/10" : ""
@@ -282,7 +316,7 @@ export default function QuranPage() {
                       className="w-10 shrink-0 pt-2 text-[#8B6F1E] text-center"
                       style={{ fontFamily: arabicFont }}
                     >
-                      {`﴿${verse.marker}﴾`}
+                      {`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -296,7 +330,7 @@ export default function QuranPage() {
                           letterSpacing: "0.01em",
                         }}
                       >
-                        {verse.text}
+                        {ayah.text}
                       </p>
 
                       {popoverIndex === index && (
@@ -370,7 +404,7 @@ export default function QuranPage() {
                   Mishary Al-Afasy
                 </p>
                 <p className="font-['JetBrains_Mono',_monospace] text-[11px] text-[#706F6C] truncate">
-                  Verse {verses[playingIndex].number}
+                  Verse {verses[playingIndex]?.numberInSurah}
                 </p>
               </div>
             </div>
@@ -437,7 +471,7 @@ export default function QuranPage() {
         <aside className="w-[380px] shrink-0 h-full overflow-y-auto border-l border-[#ECEAE4] bg-[#F9F7F2] p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
-              Tafsir · Verse {verses[tafsirVerseIndex].number}
+              Tafsir · Verse {verses[tafsirVerseIndex]?.numberInSurah}
             </h2>
             <button
               onClick={closeTafsir}

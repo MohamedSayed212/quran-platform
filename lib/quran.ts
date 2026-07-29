@@ -1,25 +1,29 @@
+export interface Ayah {
+  number: number;
+  text: string;
+  numberInSurah: number;
+  juz: number;
+  manzil: number;
+  page: number;
+  ruku: number;
+  hizbQuarter: number;
+  sajda: boolean;
+}
+
+export interface Surah {
+  number: number;
+  name: string;
+  englishName: string;
+  englishNameTranslation: string;
+  revelationType: string;
+  ayahs: Ayah[];
+}
+
 export interface QuranResponse {
   code: number;
   status: string;
   data: {
-    surahs: {
-      number: number;
-      name: string;
-      english_name: string;
-      englishNameTranslation: string;
-      revelationType: string;
-      ayahs: {
-        number: number;
-        text: string;
-        numberInSurah: number;
-        juz: number;
-        manzil: number;
-        page: number;
-        ruku: number;
-        hizbQurater: number;
-        sajda: boolean;
-      }[];
-    }[];
+    surahs: Surah[];
   };
 }
 
