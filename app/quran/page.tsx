@@ -977,7 +977,7 @@ function QuranReader() {
               <div
                 ref={pageMeasureRef}
                 aria-hidden="true"
-                className="pointer-events-none invisible absolute inset-x-0 top-0 -z-10"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 -z-10 h-0 overflow-hidden"
               >
                 {readingMode === "mushaf" ? (
                   <p
