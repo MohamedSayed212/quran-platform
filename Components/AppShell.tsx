@@ -7,9 +7,14 @@ import Header from "./Header";
 // Shared "Reading Mode" toggle. The Sidebar lives here in AppShell, but the
 // button that turns Reading Mode on/off lives on the Quran page, so we need
 // a small Context to let that page read/set this one boolean.
-export const ReadingModeContext = createContext({
+type ReadingModeContextValue = {
+  readingMode: boolean;
+  setReadingMode: (value: boolean) => void;
+};
+
+export const ReadingModeContext = createContext<ReadingModeContextValue>({
   readingMode: false,
-  setReadingMode: (_value: boolean) => {},
+  setReadingMode: () => {},
 });
 
 const AppShell = ({ children }: { children: React.ReactNode }) => {
@@ -21,12 +26,17 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
     const isTablet = window.matchMedia(
       "(min-width: 768px) and (max-width: 1023px)",
     ).matches;
-    if (isTablet) setCollapsed(true);
+
+    const frame = requestAnimationFrame(() => {
+      if (isTablet) setCollapsed(true);
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (
     <ReadingModeContext.Provider value={{ readingMode, setReadingMode }}>
-      <div className="h-screen flex overflow-hidden">
+      <div className="h-screen flex overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
         {!readingMode && (
           <SideBar
             open={menuOpen}

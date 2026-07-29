@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Search, Bell, Sun, Moon, User, Menu, PanelLeft } from "lucide-react";
+import { Search, Bell, Sun, Moon, Menu, PanelLeft } from "lucide-react";
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -9,59 +8,78 @@ type HeaderProps = {
 };
 
 const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
-  const [isDark, setIsDark] = useState(false);
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+
+    root.dataset.theme = nextTheme;
+    root.style.colorScheme = nextTheme;
+
+    try {
+      localStorage.setItem("quran-theme", nextTheme);
+    } catch {
+      // The theme still works when storage is unavailable.
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-20 min-h-20 w-full bg-[#F9F7F2] border-b border-[#ECEAE4] flex items-center justify-between px-4 sm:px-6 py-3 gap-3 sm:gap-4">
+    <header className="sticky top-0 z-20 min-h-20 w-full bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] flex items-center justify-between px-4 sm:px-6 py-3 gap-3 sm:gap-4">
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
-          className="hidden md:flex text-[#1A1A1A] hover:text-[#D4AF37]"
+          aria-label="Toggle sidebar"
+          className="hidden md:flex text-[var(--text-primary)] hover:text-[var(--gold)] transition-colors"
         >
           <PanelLeft size={20} />
         </button>
         <button
           onClick={onMenuClick}
-          className="md:hidden text-[#1A1A1A] hover:text-[#D4AF37]"
+          aria-label="Open navigation"
+          className="md:hidden text-[var(--text-primary)] hover:text-[var(--gold)] transition-colors"
         >
           <Menu size={22} />
         </button>
-        <button className="sm:hidden text-[#706F6C] hover:text-[#D4AF37]">
+        <button
+          aria-label="Open search"
+          className="sm:hidden text-[var(--text-secondary)] hover:text-[var(--gold)] transition-colors"
+        >
           <Search size={20} />
         </button>
       </div>
 
       <div className="hidden sm:flex flex-1 justify-center">
-        <div className="w-full max-w-sm flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F0EEE7]">
-          <Search size={18} className="text-[#706F6C]" />
+        <div className="w-full max-w-sm flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--surface-muted)] border border-transparent focus-within:border-[var(--gold-muted)] focus-within:ring-2 focus-within:ring-[var(--gold-glow)] transition-[border-color,box-shadow]">
+          <Search size={18} className="text-[var(--text-secondary)]" />
           <input
             type="text"
             placeholder="Search Surah, Verse or Topic..."
-            className="w-full bg-transparent outline-none text-sm text-[#1A1A1A] placeholder:text-[#706F6C] font-['JetBrains_Mono',_monospace]"
+            aria-label="Search the Quran"
+            className="w-full bg-transparent outline-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-['JetBrains_Mono',_monospace]"
           />
         </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="md:hidden font-['Plus_Jakarta_Sans',_sans-serif] font-bold text-[#1A1A1A]">
+        <span className="md:hidden font-['Plus_Jakarta_Sans',_sans-serif] font-bold text-[var(--text-primary)]">
           Al-Qur&apos;an
         </span>
 
-        <button className="hidden sm:flex relative items-center justify-center text-[#1A1A1A] hover:text-[#D4AF37]">
+        <button
+          aria-label="View notifications"
+          className="hidden sm:flex relative items-center justify-center text-[var(--text-primary)] hover:text-[var(--gold)] transition-colors"
+        >
           <Bell size={20} />
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#D4AF37]" />
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--gold)] ring-2 ring-[var(--surface-canvas)]" />
         </button>
 
         <button
-          onClick={() => setIsDark(!isDark)}
-          className="hidden sm:flex items-center justify-center text-[#1A1A1A] hover:text-[#D4AF37]"
+          onClick={toggleTheme}
+          aria-label="Toggle color theme"
+          className="hidden sm:flex items-center justify-center text-[var(--text-primary)] hover:text-[var(--gold)] transition-colors"
         >
-          {isDark ? <Moon size={20} /> : <Sun size={20} />}
+          <Sun size={20} className="theme-icon-light" />
+          <Moon size={20} className="theme-icon-dark" />
         </button>
-
-        <div className="w-9 h-9 rounded-full bg-[#D4AF37] flex items-center justify-center text-white shrink-0">
-          <User size={18} />
-        </div>
       </div>
     </header>
   );
