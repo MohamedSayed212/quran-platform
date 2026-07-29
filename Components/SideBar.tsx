@@ -74,12 +74,12 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
                 href={item.href}
                 onClick={onClose}
                 title={item.label}
-                className={`relative flex items-center py-2.5 rounded-[16px] font-['JetBrains_Mono',_monospace] text-sm transition-colors ${
+                className={`relative flex items-center py-2.5 rounded-[16px] font-['JetBrains_Mono',_monospace] text-[15px] transition-colors ${
                   collapsed ? "justify-center px-0" : "gap-3 pl-5 pr-4"
                 } ${
                   isActive
                     ? "text-[#8B6F1E] font-semibold"
-                    : "text-[#706F6C] hover:bg-[#F0EEE7]"
+                    : "text-black/80 hover:bg-[#F0EEE7]"
                 }`}
               >
                 {isActive && (

@@ -1,18 +1,8 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import {
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  Repeat1,
-  MessageCircle,
-  Bookmark,
-  Copy,
-  Share2,
-  X,
-} from "lucide-react";
+import Link from "next/link";
+import { Play, Pause, SkipBack, SkipForward, Repeat1, X } from "lucide-react";
+import { getQuran, QuranResponse } from "@/lib/quran";
 
 const verses = [
   { number: 1, marker: "١", text: "الٓمٓ" },
@@ -64,12 +54,22 @@ const tafsirSources = [
 ];
 
 export default function QuranPage() {
+  const [quran, setQuran] = useState<QuranResponse | null>(null);
+  useEffect(() => {
+    async function loadQuran() {
+      const quran = await getQuran();
+      setQuran(quran);
+    }
+    loadQuran();
+  }, []);
+  console.log(quran);
   const [readingMode, setReadingMode] = useState<"mushaf" | "verse">("mushaf");
   const [fontSize, setFontSize] = useState(35);
   const [arabicFont, setArabicFont] = useState(arabicFonts[0]);
-  const [bookmarked, setBookmarked] = useState<number[]>([]);
 
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
+  // which verse's popover (Listen / Show Tafsir) is open, if any
+  const [popoverIndex, setPopoverIndex] = useState<number | null>(null);
 
   const [tafsirOpen, setTafsirOpen] = useState(false);
   const [tafsirVerseIndex, setTafsirVerseIndex] = useState(0);
@@ -89,12 +89,6 @@ export default function QuranPage() {
     return () => clearInterval(id);
   }, [isPlaying]);
 
-  const toggleBookmark = (number: number) => {
-    setBookmarked((b) =>
-      b.includes(number) ? b.filter((n) => n !== number) : [...b, number],
-    );
-  };
-
   const playVerse = (index: number) => {
     setPlayingIndex(index);
     setIsPlaying(true);
@@ -104,12 +98,30 @@ export default function QuranPage() {
   const openTafsir = (index: number) => {
     setTafsirVerseIndex(index);
     setTafsirOpen(true);
+    setPopoverIndex(null); // selecting an action closes the popover
   };
 
+  // closing the Tafsir panel should also clear the highlighted verse
+  const closeTafsir = () => {
+    setTafsirOpen(false);
+    setSelectedVerse(null);
+  };
+
+  // clicking a verse just selects it and opens its popover (no auto Tafsir)
   const selectVerse = (index: number) => {
     setSelectedVerse(index);
-    openTafsir(index);
+    setPopoverIndex(index);
   };
+
+  // close the popover when the user presses Escape
+  useEffect(() => {
+    if (popoverIndex === null) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopoverIndex(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [popoverIndex]);
 
   const activeVerse = selectedVerse;
 
@@ -199,12 +211,45 @@ export default function QuranPage() {
                   <span
                     key={verse.number}
                     onClick={() => selectVerse(index)}
-                    className={`cursor-pointer rounded-lg transition-colors [-webkit-box-decoration-break:clone] [box-decoration-break:clone] ${
+                    className={`relative cursor-pointer rounded-lg transition-colors [-webkit-box-decoration-break:clone] [box-decoration-break:clone] ${
                       selectedVerse === index ? "bg-[#D4AF37]/15" : ""
                     }`}
                   >
                     {verse.text}
                     <span className="text-[#8B6F1E] mx-1">{`﴿${verse.marker}﴾`}</span>{" "}
+                    {popoverIndex === index && (
+                      <>
+                        {/* invisible overlay: clicking outside the popover closes it */}
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPopoverIndex(null);
+                          }}
+                          className="fixed inset-0 z-20"
+                        />
+                        <span className="absolute z-30 top-full left-0 mt-2 flex flex-col gap-1 rounded-xl border border-[#ECEAE4] bg-white p-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playVerse(index);
+                              setPopoverIndex(null);
+                            }}
+                            className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                          >
+                            Listen
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openTafsir(index);
+                            }}
+                            className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                          >
+                            Show Tafsir
+                          </button>
+                        </span>
+                      </>
+                    )}
                   </span>
                 ))}
               </p>
@@ -214,7 +259,7 @@ export default function QuranPage() {
                   <div
                     key={verse.number}
                     onClick={() => selectVerse(index)}
-                    className={`cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-[#ECEAE4] last:border-b-0 ${
+                    className={`relative cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-[#ECEAE4] last:border-b-0 ${
                       selectedVerse === index ? "bg-[#D4AF37]/10" : ""
                     }`}
                   >
@@ -239,72 +284,39 @@ export default function QuranPage() {
                         {verse.text}
                       </p>
 
-                      <div
-                        className={`mt-3 flex items-center gap-5 transition-opacity ${
-                          selectedVerse === index ? "opacity-100" : "opacity-0"
-                        }`}
-                      >
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            playVerse(index);
-                          }}
-                          className="text-[#706F6C] hover:text-[#8B6F1E]"
-                        >
-                          <Play size={16} />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openTafsir(index);
-                          }}
-                          className="text-[#706F6C] hover:text-[#8B6F1E]"
-                        >
-                          <MessageCircle size={16} />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleBookmark(verse.number);
-                          }}
-                          className={
-                            bookmarked.includes(verse.number)
-                              ? "text-[#8B6F1E]"
-                              : "text-[#706F6C] hover:text-[#8B6F1E]"
-                          }
-                        >
-                          <Bookmark
-                            size={16}
-                            className={
-                              bookmarked.includes(verse.number)
-                                ? "fill-current"
-                                : ""
-                            }
+                      {popoverIndex === index && (
+                        <>
+                          {/* invisible overlay: clicking outside the popover closes it */}
+                          <div
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPopoverIndex(null);
+                            }}
+                            className="fixed inset-0 z-20"
                           />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigator.clipboard.writeText(verse.text);
-                          }}
-                          className="text-[#706F6C] hover:text-[#8B6F1E]"
-                        >
-                          <Copy size={16} />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (navigator.share) {
-                              navigator.share({ text: verse.text });
-                            } else {
-                              navigator.clipboard.writeText(verse.text);
-                            }
-                          }}
-                          className="text-[#706F6C] hover:text-[#8B6F1E]"
-                        >
-                          <Share2 size={16} />
-                        </button>
-                      </div>
+                          <div className="absolute z-30 top-4 left-4 flex flex-col gap-1 rounded-xl border border-[#ECEAE4] bg-white p-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playVerse(index);
+                                setPopoverIndex(null);
+                              }}
+                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                            >
+                              Listen
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openTafsir(index);
+                              }}
+                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                            >
+                              Show Tafsir
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -315,39 +327,19 @@ export default function QuranPage() {
 
         <div className="sticky bottom-0 inset-x-0 bg-white border-t border-[#ECEAE4] px-6 py-4">
           {activeVerse !== null && (
-            <div className="flex items-center justify-center gap-6 pb-3 mb-3 border-b border-[#ECEAE4]">
-              <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C]">
-                Verse {verses[activeVerse].marker}
-              </span>
+            <div className="flex items-center justify-center gap-3 pb-3 mb-3 border-b border-[#ECEAE4]">
               <button
                 onClick={() => playVerse(activeVerse)}
-                className="text-[#706F6C] hover:text-[#8B6F1E]"
+                className="px-4 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
               >
-                <Play size={16} />
+                Listen
               </button>
-              <button
-                onClick={() => openTafsir(activeVerse)}
-                className="text-[#706F6C] hover:text-[#8B6F1E]"
+              <Link
+                href="/chat-assistant"
+                className="px-4 py-1.5 rounded-full bg-[#1A1A1A] font-['JetBrains_Mono',_monospace] text-xs text-white"
               >
-                <MessageCircle size={16} />
-              </button>
-              <button
-                onClick={() => toggleBookmark(verses[activeVerse].number)}
-                className={
-                  bookmarked.includes(verses[activeVerse].number)
-                    ? "text-[#8B6F1E]"
-                    : "text-[#706F6C] hover:text-[#8B6F1E]"
-                }
-              >
-                <Bookmark
-                  size={16}
-                  className={
-                    bookmarked.includes(verses[activeVerse].number)
-                      ? "fill-current"
-                      : ""
-                  }
-                />
-              </button>
+                Ask Chat
+              </Link>
             </div>
           )}
 
@@ -429,7 +421,7 @@ export default function QuranPage() {
               Tafsir · Verse {verses[tafsirVerseIndex].number}
             </h2>
             <button
-              onClick={() => setTafsirOpen(false)}
+              onClick={closeTafsir}
               className="text-[#706F6C] hover:text-[#1A1A1A]"
             >
               <X size={18} />
