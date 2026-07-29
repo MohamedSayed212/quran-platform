@@ -13,7 +13,14 @@ import {
   MessageCircle,
   MessageSquare,
   Share2,
+  ArrowUpRight,
 } from "lucide-react";
+import { useQuranBookmarks } from "@/hooks/useQuranBookmarks";
+import {
+  getAyahBookmarkId,
+  getDashboardQuranBookmarks,
+  getQuranBookmarkHref,
+} from "@/lib/bookmarks";
 
 const quickActions = [
   {
@@ -42,26 +49,19 @@ const quickActions = [
   },
 ];
 
-const bookmarks = [
-  {
-    surah: "Al-Baqarah",
-    verse: 255,
-    preview: "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ",
-  },
-  {
-    surah: "Al-Kahf",
-    verse: 10,
-    preview: "إِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ",
-  },
-  {
-    surah: "Ar-Rahman",
-    verse: 13,
-    preview: "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
-  },
-];
-
 const dailyVerseText =
   "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ";
+
+const dailyVerseBookmark = {
+  id: getAyahBookmarkId(2, 255),
+  kind: "ayah" as const,
+  surahNumber: 2,
+  englishName: "Al-Baqarah",
+  arabicName: "سُورَةُ البَقَرَةِ",
+  englishNameTranslation: "The Cow",
+  ayahNumber: 255,
+  arabicText: dailyVerseText,
+};
 
 const countryConfig = {
   egypt: { flag: "🇪🇬", city: "Cairo", country: "Egypt", method: 5 },
@@ -143,6 +143,9 @@ export default function Home() {
   const [times, setTimes] = useState<{ name: string; time: string }[] | null>(
     null,
   );
+  const { bookmarks, isBookmarked, toggleBookmark } = useQuranBookmarks();
+  const dashboardBookmarks = getDashboardQuranBookmarks(bookmarks);
+  const isDailyVerseBookmarked = isBookmarked(dailyVerseBookmark.id);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setNow(new Date()));
@@ -337,22 +340,70 @@ export default function Home() {
                 View All
               </Link>
             </div>
-            {bookmarks.map((b) => (
-              <div
-                key={`${b.surah}-${b.verse}`}
-                className="py-4 border-b border-[var(--border-subtle)] last:border-b-0"
-              >
-                <p className="text-sm font-semibold text-[var(--text-primary)]">
-                  {b.surah} · Verse {b.verse}
-                </p>
-                <p
-                  dir="rtl"
-                  className="mt-1 text-right text-sm text-[var(--text-secondary)] truncate"
-                >
-                  {b.preview}
-                </p>
+            {dashboardBookmarks.length > 0 ? (
+              <div aria-label="Recent Quran bookmarks">
+                {dashboardBookmarks.map((bookmark) => {
+                  const isSurah = bookmark.kind === "surah";
+
+                  return (
+                    <Link
+                      key={bookmark.id}
+                      href={getQuranBookmarkHref(bookmark)}
+                      className="group flex items-center gap-3 border-b border-[var(--border-subtle)] py-4 last:border-b-0"
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          isSurah
+                            ? "bg-[var(--gold-soft)] text-[var(--search-surah)]"
+                            : "bg-[var(--surface-muted)] text-[var(--search-verse)]"
+                        }`}
+                      >
+                        {isSurah ? (
+                          <BookOpen size={16} />
+                        ) : (
+                          <Bookmark size={16} fill="currentColor" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">
+                          {bookmark.englishName}
+                          {isSurah
+                            ? " · Whole Surah"
+                            : ` · Ayah ${bookmark.ayahNumber}`}
+                        </span>
+                        <span
+                          dir="rtl"
+                          className="mt-1 block truncate text-right text-sm text-[var(--text-secondary)]"
+                        >
+                          {isSurah
+                            ? bookmark.arabicName
+                            : bookmark.arabicText}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        className="shrink-0 text-[var(--text-muted)] transition-colors group-hover:text-[var(--gold-strong)]"
+                      />
+                    </Link>
+                  );
+                })}
               </div>
-            ))}
+            ) : (
+              <div className="flex min-h-44 flex-col items-center justify-center text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold-strong)]">
+                  <Bookmark size={17} />
+                </span>
+                <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+                  No bookmarks yet
+                </p>
+                <Link
+                  href="/quran"
+                  className="mt-1 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--gold-strong)]"
+                >
+                  Open the Quran to save one
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-2 bg-[var(--surface-card)] rounded-[24px] border border-[var(--border-subtle)] p-8">
@@ -381,6 +432,31 @@ export default function Home() {
               </button>
               <button className="w-10 h-10 rounded-full border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
                 <Share2 size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleBookmark(dailyVerseBookmark)}
+                aria-label={
+                  isDailyVerseBookmarked
+                    ? "Remove Today's Verse bookmark"
+                    : "Bookmark Today's Verse"
+                }
+                aria-pressed={isDailyVerseBookmarked}
+                title={
+                  isDailyVerseBookmarked
+                    ? "Remove bookmark"
+                    : "Bookmark this ayah"
+                }
+                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                  isDailyVerseBookmarked
+                    ? "border-[var(--gold-muted)] bg-[var(--gold-soft)] text-[var(--gold-strong)]"
+                    : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                }`}
+              >
+                <Bookmark
+                  size={16}
+                  fill={isDailyVerseBookmarked ? "currentColor" : "none"}
+                />
               </button>
             </div>
           </div>

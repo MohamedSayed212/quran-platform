@@ -337,7 +337,7 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
   };
 
   return (
-    <header className="sticky top-0 z-20 min-h-20 w-full bg-[var(--surface-canvas)] border-b border-[var(--border-subtle)] flex items-center justify-between px-4 sm:px-6 py-3 gap-3 sm:gap-4">
+    <header className="app-topbar absolute inset-x-0 top-0 z-50 flex min-h-20 w-full items-center justify-between gap-3 border-b px-4 py-3 sm:gap-4 sm:px-6">
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}

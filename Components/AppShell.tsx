@@ -44,12 +44,14 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
             collapsed={collapsed}
           />
         )}
-        <div className="flex-1 flex flex-col overflow-y-auto">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           <Header
             onMenuClick={() => setMenuOpen(true)}
             onToggleSidebar={() => setCollapsed((c) => !c)}
           />
-          <main className="flex-1">{children}</main>
+          <main className="min-h-0 flex-1 overflow-y-auto pt-20">
+            {children}
+          </main>
         </div>
       </div>
     </ReadingModeContext.Provider>

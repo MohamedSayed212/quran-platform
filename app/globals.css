@@ -24,6 +24,9 @@
   --search-surah: #8b6f1e;
   --search-verse: #3f6f72;
   --search-topic: #667a1a;
+  --topbar-glass: rgb(249 247 242 / 76%);
+  --topbar-border: rgb(228 224 214 / 78%);
+  --topbar-shadow: rgb(31 29 24 / 10%);
 }
 
 :root[data-theme="gruvbox-light"] {
@@ -49,6 +52,9 @@
   --search-surah: #b57614;
   --search-verse: #427b58;
   --search-topic: #79740e;
+  --topbar-glass: rgb(251 241 199 / 74%);
+  --topbar-border: rgb(213 196 161 / 76%);
+  --topbar-shadow: rgb(60 56 54 / 13%);
 }
 
 :root[data-theme="oled-white"] {
@@ -74,6 +80,9 @@
   --search-surah: #e4c75f;
   --search-verse: #9bcbd0;
   --search-topic: #c6d36b;
+  --topbar-glass: rgb(0 0 0 / 72%);
+  --topbar-border: rgb(41 41 41 / 82%);
+  --topbar-shadow: rgb(0 0 0 / 48%);
 }
 
 :root[data-theme="oled-gold"] {
@@ -99,6 +108,9 @@
   --search-surah: #ffc928;
   --search-verse: #a7d5cf;
   --search-topic: #d4d95e;
+  --topbar-glass: rgb(0 0 0 / 72%);
+  --topbar-border: rgb(53 44 19 / 86%);
+  --topbar-shadow: rgb(0 0 0 / 48%);
 }
 
 :root[data-theme="grey-dark"] {
@@ -124,6 +136,9 @@
   --search-surah: #d7b75d;
   --search-verse: #86aeb0;
   --search-topic: #aeb769;
+  --topbar-glass: rgb(23 23 23 / 76%);
+  --topbar-border: rgb(65 65 65 / 80%);
+  --topbar-shadow: rgb(0 0 0 / 32%);
 }
 
 :root[data-theme="gruvbox-dark"] {
@@ -149,6 +164,9 @@
   --search-surah: #fabd2f;
   --search-verse: #83a598;
   --search-topic: #b8bb26;
+  --topbar-glass: rgb(29 32 33 / 76%);
+  --topbar-border: rgb(80 73 69 / 80%);
+  --topbar-shadow: rgb(18 18 18 / 40%);
 }
 
 html,
@@ -162,6 +180,14 @@ body {
   transition:
     background-color 180ms ease,
     color 180ms ease;
+}
+
+.app-topbar {
+  background: var(--topbar-glass);
+  border-color: var(--topbar-border);
+  box-shadow: 0 12px 40px var(--topbar-shadow);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
+  backdrop-filter: blur(8px) saturate(145%);
 }
 
 button,

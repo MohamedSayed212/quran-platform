@@ -35,6 +35,20 @@ export const getAyahBookmarkId = (
   ayahNumber: number,
 ) => `ayah-${surahNumber}-${ayahNumber}`;
 
+type QuranBookmarkLocation =
+  | Pick<SurahBookmark, "kind" | "surahNumber">
+  | Pick<AyahBookmark, "kind" | "surahNumber" | "ayahNumber">;
+
+export const getQuranBookmarkHref = (bookmark: QuranBookmarkLocation) =>
+  bookmark.kind === "surah"
+    ? `/quran?surah=${bookmark.surahNumber}`
+    : `/quran?surah=${bookmark.surahNumber}&ayah=${bookmark.ayahNumber}`;
+
+export const getDashboardQuranBookmarks = (
+  bookmarks: readonly QuranBookmark[],
+  limit = 3,
+) => bookmarks.slice(0, Math.max(0, limit));
+
 const isPositiveInteger = (value: unknown) =>
   typeof value === "number" &&
   Number.isInteger(value) &&
