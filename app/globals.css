@@ -19,6 +19,9 @@
   --accent-foreground: #111111;
   --media-action: #575757;
   --media-action-foreground: #ffffff;
+  --search-surah: #8b6f1e;
+  --search-verse: #3f6f72;
+  --search-topic: #667a1a;
 }
 
 :root[data-theme="dark"] {
@@ -40,6 +43,9 @@
   --accent-foreground: #1d2021;
   --media-action: #d79921;
   --media-action-foreground: #1d2021;
+  --search-surah: #fabd2f;
+  --search-verse: #83a598;
+  --search-topic: #b8bb26;
 }
 
 html,

@@ -1,6 +1,7 @@
 "use client";
-import { useContext, useEffect, useState } from "react";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Play, Pause, SkipBack, SkipForward, Repeat1, X } from "lucide-react";
 import { getQuran, Surah } from "@/lib/quran";
 import { ReadingModeContext } from "@/Components/AppShell";
@@ -18,7 +19,25 @@ const tafsirSources = [
   { key: "muyassar", label: "Al-Muyassar" },
 ];
 
-export default function QuranPage() {
+const parseSurahNumber = (value: string | null) => {
+  if (!value || !/^\d+$/.test(value)) return 1;
+  const parsed = Number.parseInt(value, 10);
+  return parsed >= 1 && parsed <= 114 ? parsed : 1;
+};
+
+const parseAyahNumber = (value: string | null) => {
+  if (!value || !/^\d+$/.test(value)) return null;
+  const parsed = Number.parseInt(value, 10);
+  return parsed >= 1 ? parsed : null;
+};
+
+function QuranReader() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedSurahNumber = parseSurahNumber(searchParams.get("surah"));
+  const requestedAyahNumber = parseAyahNumber(searchParams.get("ayah"));
+  const readerScrollRef = useRef<HTMLDivElement>(null);
+
   // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
   const { readingMode: focusMode, setReadingMode: setFocusMode } =
     useContext(ReadingModeContext);
@@ -26,7 +45,9 @@ export default function QuranPage() {
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [selectedSurahNumber, setSelectedSurahNumber] = useState(1);
+  const [selectedSurahNumber, setSelectedSurahNumber] = useState(
+    requestedSurahNumber,
+  );
 
   useEffect(() => {
     async function loadQuran() {
@@ -58,6 +79,49 @@ export default function QuranPage() {
   const [speed, setSpeed] = useState(1);
   const [repeat, setRepeat] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const requestedSurah = surahs.find(
+      (surah) => surah.number === requestedSurahNumber,
+    );
+    const requestedAyahIndex =
+      requestedSurah &&
+      requestedAyahNumber &&
+      requestedAyahNumber <= requestedSurah.ayahs.length
+        ? requestedAyahNumber - 1
+        : null;
+
+    const frame = requestAnimationFrame(() => {
+      setSelectedSurahNumber(requestedSurahNumber);
+      setSelectedVerse(requestedAyahIndex);
+      setPopoverIndex(null);
+      setTafsirOpen(false);
+      setTafsirVerseIndex(requestedAyahIndex ?? 0);
+      setPlayingIndex(requestedAyahIndex ?? 0);
+      setIsPlaying(false);
+      setProgress(0);
+
+      if (requestedAyahIndex !== null) {
+        setReadingMode("verse");
+      } else {
+        readerScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [requestedAyahNumber, requestedSurahNumber, surahs]);
+
+  useEffect(() => {
+    if (selectedVerse === null || readingMode !== "verse") return;
+
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(`ayah-${selectedVerse + 1}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [readingMode, selectedSurahNumber, selectedVerse]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -101,6 +165,8 @@ export default function QuranPage() {
     setPlayingIndex(0);
     setIsPlaying(false);
     setProgress(0);
+    readerScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    router.replace(`/quran?surah=${number}`, { scroll: false });
   };
 
   // close the popover when the user presses Escape
@@ -165,7 +231,10 @@ export default function QuranPage() {
         </aside>
       )}
 
-      <div className="flex-1 flex flex-col overflow-y-auto">
+      <div
+        ref={readerScrollRef}
+        className="flex-1 flex flex-col overflow-y-auto"
+      >
         <div className="flex-1 px-6 pt-16 pb-32">
           <div className="w-full max-w-[800px] mx-auto">
             <div className="text-center">
@@ -307,6 +376,7 @@ export default function QuranPage() {
                 {verses.map((ayah, index) => (
                   <div
                     key={ayah.number}
+                    id={`ayah-${ayah.numberInSurah}`}
                     onClick={() => selectVerse(index)}
                     className={`relative cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-[var(--border-subtle)] last:border-b-0 ${
                       selectedVerse === index ? "bg-[var(--gold-soft)]" : ""
@@ -504,5 +574,21 @@ export default function QuranPage() {
         </aside>
       )}
     </div>
+  );
+}
+
+function QuranPageFallback() {
+  return (
+    <div className="flex h-full items-center justify-center bg-[var(--surface-canvas)] font-['JetBrains_Mono',_monospace] text-sm text-[var(--text-secondary)]">
+      Loading the Quran...
+    </div>
+  );
+}
+
+export default function QuranPage() {
+  return (
+    <Suspense fallback={<QuranPageFallback />}>
+      <QuranReader />
+    </Suspense>
   );
 }
