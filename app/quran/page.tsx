@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Bookmark,
   BookOpenText,
   ChevronRight,
   Pause,
@@ -21,6 +22,11 @@ import {
   X,
 } from "lucide-react";
 import { getQuran, Surah } from "@/lib/quran";
+import {
+  getAyahBookmarkId,
+  getSurahBookmarkId,
+} from "@/lib/bookmarks";
+import { useQuranBookmarks } from "@/hooks/useQuranBookmarks";
 import { ReadingModeContext } from "@/Components/AppShell";
 
 const arabicFonts = [
@@ -70,6 +76,7 @@ function QuranReader() {
   // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
   const { readingMode: focusMode, setReadingMode: setFocusMode } =
     useContext(ReadingModeContext);
+  const { isBookmarked, toggleBookmark } = useQuranBookmarks();
   // Quran data from the API
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [loading, setLoading] = useState(true);
@@ -287,6 +294,51 @@ function QuranReader() {
       );
   })();
   const verseSearchResults = verseSearchMatches.slice(0, 8);
+  const currentSurahBookmarkId = surah
+    ? getSurahBookmarkId(surah.number)
+    : "";
+  const isCurrentSurahBookmarked =
+    currentSurahBookmarkId !== "" &&
+    isBookmarked(currentSurahBookmarkId);
+
+  const toggleCurrentSurahBookmark = () => {
+    if (!surah) return;
+
+    toggleBookmark({
+      id: getSurahBookmarkId(surah.number),
+      kind: "surah",
+      surahNumber: surah.number,
+      englishName: surah.englishName,
+      arabicName: surah.name,
+      englishNameTranslation: surah.englishNameTranslation,
+      numberOfAyahs: surah.ayahs.length,
+      revelationType: surah.revelationType,
+    });
+  };
+
+  const toggleAyahBookmark = (index: number) => {
+    if (!surah) return;
+
+    const ayah = surah.ayahs[index];
+    if (!ayah) return;
+
+    toggleBookmark({
+      id: getAyahBookmarkId(surah.number, ayah.numberInSurah),
+      kind: "ayah",
+      surahNumber: surah.number,
+      englishName: surah.englishName,
+      arabicName: surah.name,
+      englishNameTranslation: surah.englishNameTranslation,
+      ayahNumber: ayah.numberInSurah,
+      arabicText: ayah.text,
+    });
+    setPopoverIndex(null);
+  };
+
+  const isAyahBookmarked = (ayahNumber: number) =>
+    surah
+      ? isBookmarked(getAyahBookmarkId(surah.number, ayahNumber))
+      : false;
 
   const openVerseSearchResult = (index: number) => {
     const ayah = verses[index];
@@ -479,13 +531,40 @@ function QuranReader() {
         <div className="flex-1 px-6 pt-16 pb-32">
           <div className="w-full max-w-[800px] mx-auto">
             <div className="text-center">
-              <h1
-                dir="rtl"
-                className="text-4xl font-semibold text-[var(--text-primary)]"
-                style={{ fontFamily: arabicFont }}
-              >
-                {surah.name}
-              </h1>
+              <div className="flex items-center justify-center gap-3">
+                <h1
+                  dir="rtl"
+                  className="text-4xl font-semibold text-[var(--text-primary)]"
+                  style={{ fontFamily: arabicFont }}
+                >
+                  {surah.name}
+                </h1>
+                <button
+                  type="button"
+                  onClick={toggleCurrentSurahBookmark}
+                  aria-label={
+                    isCurrentSurahBookmarked
+                      ? `Remove ${surah.englishName} Surah bookmark`
+                      : `Bookmark the whole Surah ${surah.englishName}`
+                  }
+                  aria-pressed={isCurrentSurahBookmarked}
+                  title={
+                    isCurrentSurahBookmarked
+                      ? "Remove whole Surah bookmark"
+                      : "Bookmark whole Surah"
+                  }
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-[background-color,border-color,color,transform] active:scale-95 ${
+                    isCurrentSurahBookmarked
+                      ? "border-[var(--gold-muted)] bg-[var(--gold-soft)] text-[var(--gold-strong)]"
+                      : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--gold-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold-strong)]"
+                  }`}
+                >
+                  <Bookmark
+                    size={17}
+                    fill={isCurrentSurahBookmarked ? "currentColor" : "none"}
+                  />
+                </button>
+              </div>
               <p className="mt-2 font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-secondary)] tracking-wide">
                 {surah.englishName.toUpperCase()} · {verses.length} VERSES
               </p>
@@ -745,15 +824,19 @@ function QuranReader() {
                           }}
                           className="fixed inset-0 z-20"
                         />
-                        <span className="absolute z-30 top-full left-0 mt-2 flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-2xl shadow-black/25">
+                        <span
+                          dir="ltr"
+                          className="absolute left-0 top-full z-30 mt-2 flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-2xl shadow-black/25"
+                        >
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               playVerse(index);
                               setPopoverIndex(null);
                             }}
-                            className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                           >
+                            <Play size={12} />
                             Listen
                           </button>
                           <button
@@ -761,9 +844,44 @@ function QuranReader() {
                               e.stopPropagation();
                               openTafsir(index);
                             }}
-                            className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                           >
+                            <BookOpenText size={12} />
                             Show Tafsir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleAyahBookmark(index);
+                            }}
+                            aria-label={
+                              isAyahBookmarked(ayah.numberInSurah)
+                                ? `Remove bookmark for ayah ${ayah.numberInSurah}`
+                                : `Bookmark ayah ${ayah.numberInSurah}`
+                            }
+                            aria-pressed={isAyahBookmarked(
+                              ayah.numberInSurah,
+                            )}
+                            title={
+                              isAyahBookmarked(ayah.numberInSurah)
+                                ? "Remove ayah bookmark"
+                                : "Bookmark this ayah"
+                            }
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                              isAyahBookmarked(ayah.numberInSurah)
+                                ? "bg-[var(--gold-soft)] text-[var(--gold-strong)]"
+                                : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold-strong)]"
+                            }`}
+                          >
+                            <Bookmark
+                              size={13}
+                              fill={
+                                isAyahBookmarked(ayah.numberInSurah)
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                            />
                           </button>
                         </span>
                       </>
@@ -813,15 +931,19 @@ function QuranReader() {
                             }}
                             className="fixed inset-0 z-20"
                           />
-                          <div className="absolute z-30 top-4 left-4 flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-2xl shadow-black/25">
+                          <div
+                            dir="ltr"
+                            className="absolute left-4 top-4 z-30 flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-2xl shadow-black/25"
+                          >
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 playVerse(index);
                                 setPopoverIndex(null);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                             >
+                              <Play size={12} />
                               Listen
                             </button>
                             <button
@@ -829,9 +951,44 @@ function QuranReader() {
                                 e.stopPropagation();
                                 openTafsir(index);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-left font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                             >
+                              <BookOpenText size={12} />
                               Show Tafsir
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleAyahBookmark(index);
+                              }}
+                              aria-label={
+                                isAyahBookmarked(ayah.numberInSurah)
+                                  ? `Remove bookmark for ayah ${ayah.numberInSurah}`
+                                  : `Bookmark ayah ${ayah.numberInSurah}`
+                              }
+                              aria-pressed={isAyahBookmarked(
+                                ayah.numberInSurah,
+                              )}
+                              title={
+                                isAyahBookmarked(ayah.numberInSurah)
+                                  ? "Remove ayah bookmark"
+                                  : "Bookmark this ayah"
+                              }
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                                isAyahBookmarked(ayah.numberInSurah)
+                                  ? "bg-[var(--gold-soft)] text-[var(--gold-strong)]"
+                                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--gold-strong)]"
+                              }`}
+                            >
+                              <Bookmark
+                                size={13}
+                                fill={
+                                  isAyahBookmarked(ayah.numberInSurah)
+                                    ? "currentColor"
+                                    : "none"
+                                }
+                              />
                             </button>
                           </div>
                         </>
