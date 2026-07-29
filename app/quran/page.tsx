@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bookmark,
   BookOpenText,
+  ChevronLeft,
   ChevronRight,
   Pause,
   Play,
@@ -28,6 +29,10 @@ import {
 } from "@/lib/bookmarks";
 import { useQuranBookmarks } from "@/hooks/useQuranBookmarks";
 import { ReadingModeContext } from "@/Components/AppShell";
+import {
+  paginateAyahsByHeight,
+  type ReaderPageRange,
+} from "@/lib/readerPagination";
 
 const arabicFonts = [
   "Amiri Quran",
@@ -72,6 +77,8 @@ function QuranReader() {
   const readerScrollRef = useRef<HTMLDivElement>(null);
   const surahListRef = useRef<HTMLDivElement>(null);
   const verseSearchRef = useRef<HTMLDivElement>(null);
+  const pageStageRef = useRef<HTMLDivElement>(null);
+  const pageMeasureRef = useRef<HTMLDivElement>(null);
 
   // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
   const { readingMode: focusMode, setReadingMode: setFocusMode } =
@@ -89,6 +96,13 @@ function QuranReader() {
   const [verseQuery, setVerseQuery] = useState("");
   const [isVerseSearchFocused, setIsVerseSearchFocused] = useState(false);
   const [activeVerseSearchIndex, setActiveVerseSearchIndex] = useState(0);
+  const [currentReaderPage, setCurrentReaderPage] = useState(1);
+  const [readerPagination, setReaderPagination] = useState<{
+    surahNumber: number;
+    readingMode: "mushaf" | "verse";
+    availableHeight: number;
+    pages: ReaderPageRange[];
+  } | null>(null);
 
   useEffect(() => {
     async function loadQuran() {
@@ -141,6 +155,7 @@ function QuranReader() {
       setPlayingIndex(requestedAyahIndex ?? 0);
       setIsPlaying(false);
       setProgress(0);
+      setCurrentReaderPage(1);
 
       if (requestedAyahIndex !== null) {
         setReadingMode("verse");
@@ -162,7 +177,12 @@ function QuranReader() {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [readingMode, selectedSurahNumber, selectedVerse]);
+  }, [
+    currentReaderPage,
+    readingMode,
+    selectedSurahNumber,
+    selectedVerse,
+  ]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -203,6 +223,7 @@ function QuranReader() {
     setVerseQuery("");
     setIsVerseSearchFocused(false);
     setActiveVerseSearchIndex(0);
+    setCurrentReaderPage(1);
     setSelectedVerse(null);
     setPopoverIndex(null);
     setTafsirOpen(false);
@@ -255,7 +276,32 @@ function QuranReader() {
 
   // the surah currently being read, and its ayahs
   const surah = surahs.find((s) => s.number === selectedSurahNumber);
-  const verses = surah ? surah.ayahs : [];
+  const verses = useMemo(() => surah?.ayahs ?? [], [surah]);
+  const readerPages = useMemo(
+    () =>
+      readerPagination?.surahNumber === selectedSurahNumber &&
+      readerPagination.readingMode === readingMode
+        ? readerPagination.pages
+        : [],
+    [readerPagination, readingMode, selectedSurahNumber],
+  );
+  const fallbackPage: ReaderPageRange = {
+    startIndex: 0,
+    endIndex: Math.min(1, verses.length),
+    measuredHeight: 0,
+    apiPageStart: verses[0]?.page ?? 1,
+    apiPageEnd: verses[0]?.page ?? 1,
+  };
+  const activeReaderPage =
+    readerPages[currentReaderPage - 1] ?? fallbackPage;
+  const firstVisibleVerseIndex = activeReaderPage.startIndex;
+  const visibleVerses = verses.slice(
+    activeReaderPage.startIndex,
+    activeReaderPage.endIndex,
+  );
+  const totalReaderPages = Math.max(readerPages.length, 1);
+  const availableReaderHeight =
+    readerPages.length > 0 ? readerPagination?.availableHeight : undefined;
   const filteredSurahs = useMemo(() => {
     const normalizedQuery = normalizeReaderSearchText(surahQuery).replace(
       /^surah\s+/,
@@ -344,6 +390,12 @@ function QuranReader() {
     const ayah = verses[index];
     if (!ayah) return;
 
+    const targetPageIndex = readerPages.findIndex(
+      (page) => index >= page.startIndex && index < page.endIndex,
+    );
+    if (targetPageIndex >= 0) {
+      setCurrentReaderPage(targetPageIndex + 1);
+    }
     setSelectedVerse(index);
     setPopoverIndex(null);
     setVerseQuery(`Ayah ${ayah.numberInSurah}`);
@@ -358,6 +410,126 @@ function QuranReader() {
 
   const showVerseSearchResults =
     isVerseSearchFocused && verseQuery.trim().length > 0;
+
+  useEffect(() => {
+    if (!surah || verses.length === 0) return;
+
+    let frame = 0;
+    let cancelled = false;
+
+    const measurePages = () => {
+      const reader = readerScrollRef.current;
+      const pageStage = pageStageRef.current;
+      const measureRoot = pageMeasureRef.current;
+      if (!reader || !pageStage || !measureRoot) return;
+
+      const measuredElements = Array.from(
+        measureRoot.querySelectorAll<HTMLElement>("[data-ayah-measure]"),
+      );
+      if (measuredElements.length !== verses.length) return;
+
+      let previousBottom = measureRoot.getBoundingClientRect().top;
+      const measuredAyahs = measuredElements.map((element, index) => {
+        let height = element.getBoundingClientRect().height;
+
+        if (readingMode === "mushaf") {
+          const lineRects = Array.from(element.getClientRects());
+          const bottom = lineRects.reduce(
+            (furthestBottom, rect) => Math.max(furthestBottom, rect.bottom),
+            previousBottom,
+          );
+          height = Math.max(0, bottom - previousBottom);
+          previousBottom = Math.max(previousBottom, bottom);
+        }
+
+        return {
+          height,
+          apiPage: verses[index].page,
+        };
+      });
+
+      const readerRect = reader.getBoundingClientRect();
+      const pageStageRect = pageStage.getBoundingClientRect();
+      const playerReserve = focusMode
+        ? 72
+        : selectedVerse === null
+          ? 156
+          : 208;
+      const availableHeight = Math.max(
+        Math.ceil(fontSize * 4.8),
+        Math.floor(
+          readerRect.bottom -
+            pageStageRect.top -
+            reader.scrollTop -
+            playerReserve,
+        ),
+      );
+      const pages = paginateAyahsByHeight(
+        measuredAyahs,
+        availableHeight,
+      );
+
+      if (cancelled) return;
+      setReaderPagination({
+        surahNumber: surah.number,
+        readingMode,
+        availableHeight,
+        pages,
+      });
+      setCurrentReaderPage((page) =>
+        Math.min(Math.max(page, 1), Math.max(pages.length, 1)),
+      );
+    };
+
+    const scheduleMeasurement = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measurePages);
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleMeasurement);
+    if (readerScrollRef.current) {
+      resizeObserver.observe(readerScrollRef.current);
+    }
+    if (pageMeasureRef.current) {
+      resizeObserver.observe(pageMeasureRef.current);
+    }
+    window.addEventListener("resize", scheduleMeasurement);
+    void document.fonts?.ready.then(scheduleMeasurement);
+    scheduleMeasurement();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", scheduleMeasurement);
+    };
+  }, [
+    arabicFont,
+    focusMode,
+    fontSize,
+    readingMode,
+    selectedVerse,
+    surah,
+    tafsirOpen,
+    verses,
+  ]);
+
+  useEffect(() => {
+    if (selectedVerse === null || readerPages.length === 0) return;
+
+    const targetPageIndex = readerPages.findIndex(
+      (page) =>
+        selectedVerse >= page.startIndex &&
+        selectedVerse < page.endIndex,
+    );
+    if (targetPageIndex < 0) return;
+
+    const frame = requestAnimationFrame(() => {
+      setCurrentReaderPage(targetPageIndex + 1);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [readerPages, selectedVerse]);
 
   if (loading) {
     return (
@@ -792,10 +964,82 @@ function QuranReader() {
               </button>
             </div>
 
+            <div
+              ref={pageStageRef}
+              className="relative mb-10 mt-16 scroll-mt-24"
+              data-reader-page={currentReaderPage}
+              data-reader-page-start={activeReaderPage.startIndex + 1}
+              data-reader-page-end={activeReaderPage.endIndex}
+              data-reader-available-height={
+                availableReaderHeight
+              }
+            >
+              <div
+                ref={pageMeasureRef}
+                aria-hidden="true"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 -z-10"
+              >
+                {readingMode === "mushaf" ? (
+                  <p
+                    dir="rtl"
+                    className="text-right text-[var(--text-primary)]"
+                    style={{
+                      fontFamily: arabicFont,
+                      fontSize,
+                      lineHeight: 2.4,
+                      letterSpacing: "0.01em",
+                    }}
+                  >
+                    {verses.map((ayah) => (
+                      <span key={ayah.number} data-ayah-measure>
+                        {ayah.text}
+                        <span className="mx-1">{`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}</span>{" "}
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <div>
+                    {verses.map((ayah) => (
+                      <div
+                        key={ayah.number}
+                        data-ayah-measure
+                        className="-mx-4 flex gap-6 border-b border-[var(--border-subtle)] px-4 py-7 last:border-b-0"
+                      >
+                        <div
+                          className="w-10 shrink-0 pt-2 text-center"
+                          style={{ fontFamily: arabicFont }}
+                        >
+                          {`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}
+                        </div>
+                        <p
+                          dir="rtl"
+                          className="min-w-0 flex-1 text-right"
+                          style={{
+                            fontFamily: arabicFont,
+                            fontSize,
+                            lineHeight: 2.4,
+                            letterSpacing: "0.01em",
+                          }}
+                        >
+                          {ayah.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div
+                style={{
+                  minHeight: availableReaderHeight
+                    ? `${availableReaderHeight}px`
+                    : undefined,
+                }}
+              >
             {readingMode === "mushaf" ? (
               <p
                 dir="rtl"
-                className="mt-20 mb-10 text-right text-[var(--text-primary)]"
+                className="text-right text-[var(--text-primary)]"
                 style={{
                   fontFamily: arabicFont,
                   fontSize,
@@ -803,7 +1047,10 @@ function QuranReader() {
                   letterSpacing: "0.01em",
                 }}
               >
-                {verses.map((ayah, index) => (
+                {visibleVerses.map((ayah, visibleIndex) => {
+                  const index = firstVisibleVerseIndex + visibleIndex;
+
+                  return (
                   <span
                     key={ayah.number}
                     id={`ayah-${ayah.numberInSurah}`}
@@ -887,11 +1134,15 @@ function QuranReader() {
                       </>
                     )}
                   </span>
-                ))}
+                  );
+                })}
               </p>
             ) : (
-              <div className="mt-20 mb-10">
-                {verses.map((ayah, index) => (
+              <div>
+                {visibleVerses.map((ayah, visibleIndex) => {
+                  const index = firstVisibleVerseIndex + visibleIndex;
+
+                  return (
                   <div
                     key={ayah.number}
                     id={`ayah-${ayah.numberInSurah}`}
@@ -995,10 +1246,75 @@ function QuranReader() {
                       )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
+              </div>
+              <nav
+                aria-label="Surah reader pages"
+                className="mt-8 flex items-center justify-center gap-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentReaderPage((page) => Math.max(1, page - 1));
+                    setSelectedVerse(null);
+                    setPopoverIndex(null);
+                    requestAnimationFrame(() => {
+                      readerScrollRef.current?.scrollTo({
+                        top: Math.max((pageStageRef.current?.offsetTop ?? 0) - 24, 0),
+                        behavior: "smooth",
+                      });
+                    });
+                  }}
+                  disabled={currentReaderPage === 1}
+                  aria-label="Previous reader page"
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3 font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
+                >
+                  <ChevronLeft size={14} />
+                  Previous
+                </button>
+
+                <div className="min-w-32 text-center">
+                  <p className="font-['JetBrains_Mono',_monospace] text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-primary)]">
+                    Page {currentReaderPage} of {totalReaderPages}
+                  </p>
+                  <p className="mt-1 font-['JetBrains_Mono',_monospace] text-[9px] text-[var(--text-secondary)]">
+                    Ayahs {activeReaderPage.startIndex + 1}–
+                    {activeReaderPage.endIndex} · API page{" "}
+                    {activeReaderPage.apiPageStart ===
+                    activeReaderPage.apiPageEnd
+                      ? activeReaderPage.apiPageStart
+                      : `${activeReaderPage.apiPageStart}–${activeReaderPage.apiPageEnd}`}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentReaderPage((page) =>
+                      Math.min(totalReaderPages, page + 1),
+                    );
+                    setSelectedVerse(null);
+                    setPopoverIndex(null);
+                    requestAnimationFrame(() => {
+                      readerScrollRef.current?.scrollTo({
+                        top: Math.max((pageStageRef.current?.offsetTop ?? 0) - 24, 0),
+                        behavior: "smooth",
+                      });
+                    });
+                  }}
+                  disabled={currentReaderPage === totalReaderPages}
+                  aria-label="Next reader page"
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3 font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
+                >
+                  Next
+                  <ChevronRight size={14} />
+                </button>
+              </nav>
           </div>
+        </div>
         </div>
 
         <div
