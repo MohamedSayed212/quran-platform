@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { Play, Pause, SkipBack, SkipForward, Repeat1, X } from "lucide-react";
 import { getQuran, QuranResponse } from "@/lib/quran";
+import { ReadingModeContext } from "@/Components/AppShell";
 
 const verses = [
   { number: 1, marker: "١", text: "الٓمٓ" },
@@ -54,11 +55,14 @@ const tafsirSources = [
 ];
 
 export default function QuranPage() {
+  // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
+  const { readingMode: focusMode, setReadingMode: setFocusMode } =
+    useContext(ReadingModeContext);
   const [quran, setQuran] = useState<QuranResponse | null>(null);
   useEffect(() => {
     async function loadQuran() {
       const quran = await getQuran();
-      setQuran(quran);
+      setQuran(quran.data.surahs);
     }
     loadQuran();
   }, []);
@@ -194,6 +198,17 @@ export default function QuranPage() {
                   </option>
                 ))}
               </select>
+
+              <button
+                onClick={() => setFocusMode(!focusMode)}
+                className={`px-3 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs transition-colors ${
+                  focusMode
+                    ? "bg-[#1A1A1A] text-white"
+                    : "text-[#706F6C] hover:bg-[#F0EEE7]"
+                }`}
+              >
+                Reading Mode
+              </button>
             </div>
 
             {readingMode === "mushaf" ? (
@@ -325,7 +340,11 @@ export default function QuranPage() {
           </div>
         </div>
 
-        <div className="sticky bottom-0 inset-x-0 bg-white border-t border-[#ECEAE4] px-6 py-4">
+        <div
+          className={`sticky bottom-0 inset-x-0 bg-white border-t border-[#ECEAE4] px-6 py-4 ${
+            focusMode ? "hidden" : ""
+          }`}
+        >
           {activeVerse !== null && (
             <div className="flex items-center justify-center gap-3 pb-3 mb-3 border-b border-[#ECEAE4]">
               <button
