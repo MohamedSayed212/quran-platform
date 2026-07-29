@@ -13,7 +13,7 @@ import {
   LoaderCircle,
   CornerDownLeft,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -51,6 +51,7 @@ type SearchResult =
       arabicName: string;
       ayahNumber: number;
       text: string;
+      editionName?: string;
     };
 
 type SearchResultKind = SearchResult["kind"];
@@ -68,6 +69,9 @@ const normalizeSearchText = (value: string) =>
 
 const normalizeSurahReference = (value: string) =>
   normalizeSearchText(value).replace(/h(?=$| )/g, "");
+
+const containsArabicText = (value: string) =>
+  /\p{Script=Arabic}/u.test(value);
 
 const looksLikeVerseReference = (value: string) =>
   /^\s*\d{1,3}\s*[:/]\s*\d{1,3}\s*$/.test(value) ||
@@ -149,10 +153,13 @@ const searchKindConfig: Record<
 
 const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
   const router = useRouter();
+  const pathname = usePathname();
+  const isQuranReader = pathname === "/quran";
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
-  const [topicMatches, setTopicMatches] = useState<QuranSearchMatch[]>([]);
+  const [ayahMatches, setAyahMatches] = useState<QuranSearchMatch[]>([]);
+  const [ayahMatchCount, setAyahMatchCount] = useState(0);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -185,17 +192,19 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
       try {
-        const matches = await searchQuranAyahs(
+        const searchResults = await searchQuranAyahs(
           trimmedQuery,
           controller.signal,
         );
-        setTopicMatches(matches);
+        setAyahMatches(searchResults.matches);
+        setAyahMatchCount(searchResults.count);
         setSearchError(false);
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
         }
-        setTopicMatches([]);
+        setAyahMatches([]);
+        setAyahMatchCount(0);
         setSearchError(true);
       } finally {
         if (!controller.signal.aborted) {
@@ -254,22 +263,26 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
 
     const directVerseResult = getDirectVerseResult(query, surahs);
 
-    const topicResults: SearchResult[] = topicMatches.slice(0, 6).map((match) => ({
-      id: `topic-${match.surah.number}-${match.numberInSurah}-${match.number}`,
-      kind: "topic",
-      surahNumber: match.surah.number,
-      englishName: match.surah.englishName,
-      arabicName: match.surah.name,
-      ayahNumber: match.numberInSurah,
-      text: match.text,
-    }));
+    const matchedAyahKind = containsArabicText(query) ? "verse" : "topic";
+    const matchedAyahResults: SearchResult[] = ayahMatches
+      .slice(0, 12)
+      .map((match) => ({
+        id: `${matchedAyahKind}-${match.surah.number}-${match.numberInSurah}-${match.number}`,
+        kind: matchedAyahKind,
+        surahNumber: match.surah.number,
+        englishName: match.surah.englishName,
+        arabicName: match.surah.name,
+        ayahNumber: match.numberInSurah,
+        text: match.text,
+        editionName: match.edition.englishName,
+      }));
 
     return [
       ...surahResults,
       ...(directVerseResult ? [directVerseResult] : []),
-      ...topicResults,
+      ...matchedAyahResults,
     ];
-  }, [query, surahs, topicMatches]);
+  }, [query, surahs, ayahMatches]);
 
   const trimmedQuery = query.trim();
   const showSearchPopup = isSearchFocused && trimmedQuery.length >= 2;
@@ -342,19 +355,23 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
         >
           <Menu size={22} />
         </button>
-        <button
-          aria-label="Open search"
-          className="sm:hidden text-[var(--text-secondary)] hover:text-[var(--gold)] transition-colors"
-        >
-          <Search size={20} />
-        </button>
+        {!isQuranReader && (
+          <button
+            aria-label="Open search"
+            className="sm:hidden text-[var(--text-secondary)] hover:text-[var(--gold)] transition-colors"
+          >
+            <Search size={20} />
+          </button>
+        )}
       </div>
 
-      <div className="hidden sm:flex flex-1 justify-center">
-        <div
-          ref={searchContainerRef}
-          className="relative w-full max-w-sm"
-        >
+      <div
+        className={`hidden flex-1 sm:flex ${
+          isQuranReader ? "" : "justify-center"
+        }`}
+      >
+        {!isQuranReader && (
+          <div ref={searchContainerRef} className="relative w-full max-w-sm">
           <div className="w-full flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--surface-muted)] border border-transparent focus-within:border-[var(--gold-muted)] focus-within:ring-2 focus-within:ring-[var(--gold-glow)] transition-[border-color,box-shadow]">
             {isSearching ? (
               <LoaderCircle
@@ -366,11 +383,13 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
             )}
             <input
               type="search"
+              dir="auto"
               value={query}
               onChange={(event) => {
                 const nextQuery = event.target.value;
                 setQuery(nextQuery);
-                setTopicMatches([]);
+                setAyahMatches([]);
+                setAyahMatchCount(0);
                 setSearchError(false);
                 setHasSearched(false);
                 setIsSearching(
@@ -431,7 +450,9 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
                 </div>
                 {results.length > 0 && (
                   <span className="font-['JetBrains_Mono',_monospace] text-[10px] text-[var(--gold-strong)]">
-                    {results.length} shown
+                    {ayahMatchCount > 0
+                      ? `${ayahMatchCount} ayah matches`
+                      : `${results.length} shown`}
                   </span>
                 )}
               </div>
@@ -492,12 +513,38 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
                               {result.ayahCount} ayahs
                             </span>
                           ) : result.kind === "verse" ? (
-                            <span className="mt-1 block truncate text-xs text-[var(--text-secondary)]">
-                              {result.arabicName} · Direct verse reference
+                            <span
+                              dir="auto"
+                              className={`mt-1 block text-xs text-[var(--text-secondary)] ${
+                                result.editionName
+                                  ? "leading-relaxed"
+                                  : "truncate"
+                              }`}
+                            >
+                              {result.editionName ? (
+                                <>
+                                  <span className="line-clamp-2">
+                                    {result.text}
+                                  </span>
+                                  <span className="mt-1 block font-['JetBrains_Mono',_monospace] text-[9px] uppercase tracking-wide text-[var(--text-muted)]">
+                                    {result.editionName}
+                                  </span>
+                                </>
+                              ) : (
+                                `${result.arabicName} · Direct verse reference`
+                              )}
                             </span>
                           ) : (
-                            <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                              {result.text}
+                            <span
+                              dir="auto"
+                              className="mt-1 block text-xs leading-relaxed text-[var(--text-secondary)]"
+                            >
+                              <span className="line-clamp-2">{result.text}</span>
+                              {result.editionName && (
+                                <span className="mt-1 block font-['JetBrains_Mono',_monospace] text-[9px] uppercase tracking-wide text-[var(--text-muted)]">
+                                  {result.editionName}
+                                </span>
+                              )}
                             </span>
                           )}
                         </span>
@@ -539,11 +586,17 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
                       Searching topics…
                     </span>
                   )}
+                  {!isSearching && ayahMatchCount > 12 && (
+                    <span className="text-[var(--search-topic)]">
+                      Showing first 12 of {ayahMatchCount}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-4">
