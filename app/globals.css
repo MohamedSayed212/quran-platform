@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:root[data-theme="light"] {
   --surface-canvas: #f9f7f2;
   --surface-card: #ffffff;
   --surface-muted: #f0eee7;
@@ -8,6 +9,7 @@
   --border-subtle: #e4e0d6;
   --text-primary: #1a1a1a;
   --text-secondary: #706f6c;
+  --text-muted: #98958d;
   --gold: #d4af37;
   --gold-strong: #8b6f1e;
   --gold-deep: #6f5918;
@@ -24,7 +26,107 @@
   --search-topic: #667a1a;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="gruvbox-light"] {
+  --surface-canvas: #fbf1c7;
+  --surface-card: #f5e9c6;
+  --surface-muted: #ebdbb2;
+  --surface-hover: #ddcfa9;
+  --border-subtle: #d5c4a1;
+  --text-primary: #3c3836;
+  --text-secondary: #7c6f64;
+  --text-muted: #928374;
+  --gold: #d79921;
+  --gold-strong: #b57614;
+  --gold-deep: #9d5d0b;
+  --gold-muted: #c58f1a;
+  --gold-soft: #eee0b5;
+  --gold-glow: rgb(215 153 33 / 18%);
+  --strong-action: #3c3836;
+  --strong-action-foreground: #fbf1c7;
+  --accent-foreground: #282828;
+  --media-action: #665c54;
+  --media-action-foreground: #fbf1c7;
+  --search-surah: #b57614;
+  --search-verse: #427b58;
+  --search-topic: #79740e;
+}
+
+:root[data-theme="oled-white"] {
+  --surface-canvas: #000000;
+  --surface-card: #090909;
+  --surface-muted: #111111;
+  --surface-hover: #1a1a1a;
+  --border-subtle: #292929;
+  --text-primary: #f7f7f5;
+  --text-secondary: #a7a7a3;
+  --text-muted: #73736f;
+  --gold: #d4af37;
+  --gold-strong: #e4c75f;
+  --gold-deep: #f0d572;
+  --gold-muted: #9f842e;
+  --gold-soft: #211c0d;
+  --gold-glow: rgb(212 175 55 / 20%);
+  --strong-action: #f7f7f5;
+  --strong-action-foreground: #000000;
+  --accent-foreground: #000000;
+  --media-action: #e4c75f;
+  --media-action-foreground: #000000;
+  --search-surah: #e4c75f;
+  --search-verse: #9bcbd0;
+  --search-topic: #c6d36b;
+}
+
+:root[data-theme="oled-gold"] {
+  --surface-canvas: #000000;
+  --surface-card: #090806;
+  --surface-muted: #141109;
+  --surface-hover: #211b0c;
+  --border-subtle: #352c13;
+  --text-primary: #f0d58c;
+  --text-secondary: #b9a56d;
+  --text-muted: #7e714c;
+  --gold: #ffc928;
+  --gold-strong: #e6b91f;
+  --gold-deep: #ffd75a;
+  --gold-muted: #a98619;
+  --gold-soft: #241d07;
+  --gold-glow: rgb(255 201 40 / 22%);
+  --strong-action: #ffc928;
+  --strong-action-foreground: #090806;
+  --accent-foreground: #090806;
+  --media-action: #d9aa1b;
+  --media-action-foreground: #090806;
+  --search-surah: #ffc928;
+  --search-verse: #a7d5cf;
+  --search-topic: #d4d95e;
+}
+
+:root[data-theme="grey-dark"] {
+  --surface-canvas: #171717;
+  --surface-card: #212121;
+  --surface-muted: #2a2a2a;
+  --surface-hover: #343434;
+  --border-subtle: #414141;
+  --text-primary: #eeeeec;
+  --text-secondary: #adada8;
+  --text-muted: #7f7f7a;
+  --gold: #d7b75d;
+  --gold-strong: #c9a94e;
+  --gold-deep: #e4c66f;
+  --gold-muted: #927c41;
+  --gold-soft: #353020;
+  --gold-glow: rgb(215 183 93 / 16%);
+  --strong-action: #eeeeec;
+  --strong-action-foreground: #171717;
+  --accent-foreground: #171717;
+  --media-action: #c9a94e;
+  --media-action-foreground: #171717;
+  --search-surah: #d7b75d;
+  --search-verse: #86aeb0;
+  --search-topic: #aeb769;
+}
+
+:root[data-theme="gruvbox-dark"] {
   --surface-canvas: #1d2021;
   --surface-card: #282828;
   --surface-muted: #32302f;
@@ -32,6 +134,7 @@
   --border-subtle: #504945;
   --text-primary: #ebdbb2;
   --text-secondary: #a89984;
+  --text-muted: #928374;
   --gold: #fabd2f;
   --gold-strong: #d79921;
   --gold-deep: #fabd2f;
@@ -85,11 +188,17 @@ select:focus-visible {
   display: none;
 }
 
-:root[data-theme="dark"] .theme-icon-light {
+:root[data-theme="oled-white"] .theme-icon-light,
+:root[data-theme="oled-gold"] .theme-icon-light,
+:root[data-theme="grey-dark"] .theme-icon-light,
+:root[data-theme="gruvbox-dark"] .theme-icon-light {
   display: none;
 }
 
-:root[data-theme="dark"] .theme-icon-dark {
+:root[data-theme="oled-white"] .theme-icon-dark,
+:root[data-theme="oled-gold"] .theme-icon-dark,
+:root[data-theme="grey-dark"] .theme-icon-dark,
+:root[data-theme="gruvbox-dark"] .theme-icon-dark {
   display: block;
 }
 

@@ -13,15 +13,44 @@ import {
   MessageSquare,
   X,
 } from "lucide-react";
+import { useAppPreferences } from "@/hooks/useAppPreferences";
 
 const navItems = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Quran", href: "/quran", icon: BookOpen },
-  { label: "Tafsir", href: "/tafsir", icon: BookMarked },
-  { label: "Chat Assistant", href: "/chat-assistant", icon: MessageSquare },
-  { label: "Audio", href: "/audio", icon: Headphones },
-  { label: "Bookmarks", href: "/bookmarks", icon: Bookmark },
-  { label: "Settings", href: "/settings", icon: Settings },
+  {
+    label: { en: "Dashboard", ar: "الرئيسية" },
+    href: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    label: { en: "Quran", ar: "القرآن" },
+    href: "/quran",
+    icon: BookOpen,
+  },
+  {
+    label: { en: "Tafsir", ar: "التفسير" },
+    href: "/tafsir",
+    icon: BookMarked,
+  },
+  {
+    label: { en: "Chat Assistant", ar: "المساعد" },
+    href: "/chat-assistant",
+    icon: MessageSquare,
+  },
+  {
+    label: { en: "Audio", ar: "الصوتيات" },
+    href: "/audio",
+    icon: Headphones,
+  },
+  {
+    label: { en: "Bookmarks", ar: "المحفوظات" },
+    href: "/bookmarks",
+    icon: Bookmark,
+  },
+  {
+    label: { en: "Settings", ar: "الإعدادات" },
+    href: "/settings",
+    icon: Settings,
+  },
 ];
 
 type SideBarProps = {
@@ -32,6 +61,7 @@ type SideBarProps = {
 
 const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
   const pathname = usePathname();
+  const { language } = useAppPreferences();
 
   return (
     <>
@@ -43,6 +73,7 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
       )}
 
       <div
+        dir={language === "ar" ? "rtl" : "ltr"}
         className={`fixed md:static inset-y-0 left-0 z-40 w-[260px] ${
           collapsed ? "md:w-[72px]" : "md:w-[260px]"
         } shrink-0 h-full bg-[var(--surface-canvas)] border-r border-[var(--border-subtle)] flex flex-col transition-all duration-300 ${
@@ -52,7 +83,7 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
         <div className="h-20 flex items-center justify-between px-6">
           {!collapsed && (
             <span className="font-['Plus_Jakarta_Sans',_sans-serif] text-xl font-bold text-[var(--text-primary)]">
-              Al-Qur&apos;an
+              {language === "ar" ? "القرآن الكريم" : "Al-Qur'an"}
             </span>
           )}
           <button
@@ -67,13 +98,14 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
+            const label = item.label[language];
 
             return (
               <Link
-                key={item.label}
+                key={item.href}
                 href={item.href}
                 onClick={onClose}
-                title={item.label}
+                title={label}
                 className={`relative flex items-center py-2.5 rounded-[16px] font-['JetBrains_Mono',_monospace] text-[15px] transition-colors ${
                   collapsed ? "justify-center px-0" : "gap-3 pl-5 pr-4"
                 } ${
@@ -97,7 +129,7 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
                       : "text-[var(--text-secondary)]"
                   }
                 />
-                {!collapsed && item.label}
+                {!collapsed && label}
               </Link>
             );
           })}
@@ -115,10 +147,10 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
             {!collapsed && (
               <div className="min-w-0">
                 <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm font-semibold text-[var(--text-primary)] truncate">
-                  Abdullah
+                  {language === "ar" ? "عبدالله" : "Abdullah"}
                 </p>
                 <p className="font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-secondary)] truncate">
-                  Premium Member
+                  {language === "ar" ? "عضو مميز" : "Premium Member"}
                 </p>
               </div>
             )}

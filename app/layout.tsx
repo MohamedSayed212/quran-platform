@@ -19,23 +19,52 @@ export const metadata: Metadata = {
 
 const themeScript = `
   (() => {
+    const validThemes = [
+      "light",
+      "gruvbox-light",
+      "oled-white",
+      "oled-gold",
+      "grey-dark",
+      "gruvbox-dark"
+    ];
+    const darkThemes = [
+      "oled-white",
+      "oled-gold",
+      "grey-dark",
+      "gruvbox-dark"
+    ];
+
     try {
       const storedTheme = localStorage.getItem("quran-theme");
-      const theme =
-        storedTheme === "light" || storedTheme === "dark"
-          ? storedTheme
-          : window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
+      const legacyTheme =
+        storedTheme === "dark"
+          ? "gruvbox-dark"
+          : storedTheme === "light"
+            ? "light"
+            : storedTheme;
+      const theme = validThemes.includes(legacyTheme)
+        ? legacyTheme
+        : window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "gruvbox-dark"
+          : "light";
+      const storedLanguage = localStorage.getItem("quran-language");
+      const language = storedLanguage === "ar" ? "ar" : "en";
 
       document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme;
-    } catch {
-      const theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+      document.documentElement.dataset.language = language;
+      document.documentElement.lang = language;
+      document.documentElement.style.colorScheme = darkThemes.includes(theme)
         ? "dark"
         : "light";
+    } catch {
+      const theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "gruvbox-dark"
+        : "light";
       document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme;
+      document.documentElement.dataset.language = "en";
+      document.documentElement.lang = "en";
+      document.documentElement.style.colorScheme =
+        theme === "gruvbox-dark" ? "dark" : "light";
     }
   })();
 `;

@@ -27,6 +27,12 @@ import {
   type QuranSearchMatch,
   type SurahSummary,
 } from "@/lib/quran";
+import {
+  getActiveTheme,
+  getOppositeModeTheme,
+  setThemePreference,
+} from "@/lib/preferences";
+import { useAppPreferences } from "@/hooks/useAppPreferences";
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -155,6 +161,7 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const isQuranReader = pathname === "/quran";
+  const { language } = useAppPreferences();
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
@@ -325,17 +332,8 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
   };
 
   const toggleTheme = () => {
-    const root = document.documentElement;
-    const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
-
-    root.dataset.theme = nextTheme;
-    root.style.colorScheme = nextTheme;
-
-    try {
-      localStorage.setItem("quran-theme", nextTheme);
-    } catch {
-      // The theme still works when storage is unavailable.
-    }
+    const currentTheme = getActiveTheme();
+    setThemePreference(getOppositeModeTheme(currentTheme));
   };
 
   return (
@@ -400,8 +398,14 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
               }}
               onFocus={() => setIsSearchFocused(true)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Search surah, verse (2:255), or topic..."
-              aria-label="Search the Quran"
+              placeholder={
+                language === "ar"
+                  ? "ابحث عن سورة أو آية أو موضوع..."
+                  : "Search surah, verse (2:255), or topic..."
+              }
+              aria-label={
+                language === "ar" ? "البحث في القرآن" : "Search the Quran"
+              }
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={showSearchPopup}
@@ -601,7 +605,7 @@ const Header = ({ onMenuClick, onToggleSidebar }: HeaderProps) => {
 
       <div className="flex items-center gap-4">
         <span className="md:hidden font-['Plus_Jakarta_Sans',_sans-serif] font-bold text-[var(--text-primary)]">
-          Al-Qur&apos;an
+          {language === "ar" ? "القرآن" : "Al-Qur'an"}
         </span>
 
         <button
