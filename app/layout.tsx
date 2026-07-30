@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AppShell from "../Components/AppShell";
+import {
+  uthmanicHafs,
+  amiriQuran,
+  amiri,
+  scheherazadeNew,
+  notoNaskhArabic,
+} from "./fonts";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -25,9 +32,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="dark"
+      className={`${geistSans.variable} ${geistMono.variable} ${uthmanicHafs.variable} ${amiriQuran.variable} ${amiri.variable} ${scheherazadeNew.variable} ${notoNaskhArabic.variable} h-full antialiased`}
     >
-      <body>
+      <body className="bg-[var(--background)] text-[var(--text-primary)]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

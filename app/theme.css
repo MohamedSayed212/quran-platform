@@ -1,0 +1,74 @@
+/*
+  All the app's colors live here.
+
+  The theme is chosen by the data-theme attribute on <html>, which the
+  toggle button in Header.tsx sets to "dark" or "light".
+
+  Dark is applied twice on purpose:
+  - :root                -> the default when no data-theme is set
+  - [data-theme="dark"]  -> when the user picks dark
+
+  To add another theme later, copy one of the blocks below and change the
+  values, e.g. [data-theme="sepia"] { --background: #F4ECD8; ... }
+  Nothing else needs to change, because components only use var(--name).
+*/
+
+:root,
+[data-theme="dark"] {
+  --background: #111827;
+  --surface: #1f2937;
+  --sidebar: #0f172a;
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+
+  --accent: #a68a64;
+
+  --border: #374151;
+  --hover: #2d3748;
+
+  /* text sitting on top of an --accent coloured button */
+  --on-accent: #111827;
+
+  /* Quran specific */
+  --quran-text: #f8f5f0;
+  --verse-highlight: rgba(201, 162, 39, 0.15);
+
+  /* dim layer behind the mobile sidebar */
+  --overlay: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="light"] {
+  --background: #f9f7f2;
+  --surface: #ffffff;
+  --sidebar: #f9f7f2;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #706f6c;
+
+  --accent: #8b6f1e;
+
+  --border: #eceae4;
+  --hover: #f0eee7;
+
+  /* text sitting on top of an --accent coloured button */
+  --on-accent: #ffffff;
+
+  /* Quran specific */
+  --quran-text: #1a1a1a;
+  --verse-highlight: rgba(212, 175, 55, 0.18);
+
+  /* dim layer behind the mobile sidebar */
+  --overlay: rgba(0, 0, 0, 0.3);
+}
+
+/*
+  The theme toggle button in Header.tsx renders both a sun and a moon icon.
+  Only one is shown at a time, picked by the current theme: dark mode shows
+  the sun (click it to go light), light mode shows the moon (click for dark).
+*/
+[data-theme="light"] .theme-icon-sun,
+:root:not([data-theme]) .theme-icon-moon,
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
