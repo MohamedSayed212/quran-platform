@@ -23,6 +23,19 @@ const amiri = Amiri({
   weight: ["400", "700"],
 });
 
+// Applies the saved/system theme before first paint to avoid a flash of the
+// wrong theme on these statically prerendered pages. Must stay in sync with
+// the theme logic in Components/AppShell.tsx.
+const themeInitScript = `
+  try {
+    var stored = localStorage.getItem("theme");
+    var dark = stored
+      ? stored === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (dark) document.documentElement.classList.add("dark");
+  } catch (e) {}
+`;
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
@@ -55,7 +68,8 @@ export default async function RootLayout({
       dir={dir(locale)}
       className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} h-full antialiased`}
     >
-      <body>
+      <body className="bg-paper text-ink">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <I18nProvider locale={locale} dictionary={dictionary}>
           <AppShell>{children}</AppShell>
         </I18nProvider>

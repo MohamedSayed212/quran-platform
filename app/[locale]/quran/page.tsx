@@ -157,7 +157,7 @@ export default function QuranPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full bg-[#F9F7F2] font-['JetBrains_Mono',_monospace] text-sm text-[#706F6C]">
+      <div className="flex items-center justify-center h-full bg-paper font-['JetBrains_Mono',_monospace] text-sm text-muted">
         {t("quran.loading")}
       </div>
     );
@@ -165,34 +165,34 @@ export default function QuranPage() {
 
   if (error || !surah) {
     return (
-      <div className="flex items-center justify-center h-full bg-[#F9F7F2] font-['JetBrains_Mono',_monospace] text-sm text-[#706F6C]">
+      <div className="flex items-center justify-center h-full bg-paper font-['JetBrains_Mono',_monospace] text-sm text-muted">
         {t("quran.loadError")}
       </div>
     );
   }
 
   return (
-    <div className="flex bg-[#F9F7F2] h-full">
+    <div className="flex bg-paper h-full">
       {!focusMode && (
-        <aside className="w-[240px] shrink-0 h-full overflow-y-auto border-e border-[#ECEAE4] p-3">
+        <aside className="w-[240px] shrink-0 h-full overflow-y-auto border-e border-line p-3">
           {surahs.map((item) => (
             <button
               key={item.number}
               onClick={() => selectSurah(item.number)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-start transition-colors ${
                 item.number === selectedSurahNumber
-                  ? "bg-[#D4AF37]/10"
-                  : "hover:bg-[#F0EEE7]"
+                  ? "bg-gold/10"
+                  : "hover:bg-subtle"
               }`}
             >
-              <span className="font-['JetBrains_Mono',_monospace] text-[11px] text-[#8B6F1E] w-6 shrink-0">
+              <span className="font-['JetBrains_Mono',_monospace] text-[11px] text-golddeep w-6 shrink-0">
                 {item.number}
               </span>
               <span className="min-w-0">
-                <span className="block text-sm text-[#1A1A1A] truncate">
+                <span className="block text-sm text-ink truncate">
                   {surahDisplayName(item)}
                 </span>
-                <span className="block font-['JetBrains_Mono',_monospace] text-[11px] text-[#706F6C]">
+                <span className="block font-['JetBrains_Mono',_monospace] text-[11px] text-muted">
                   {t("quran.versesCount", { count: item.ayahs.length })}
                 </span>
               </span>
@@ -207,12 +207,12 @@ export default function QuranPage() {
             <div className="text-center">
               <h1
                 dir="rtl"
-                className="text-4xl font-semibold text-[#1A1A1A]"
+                className="text-4xl font-semibold text-ink"
                 style={{ fontFamily: arabicFont }}
               >
                 {surah.name}
               </h1>
-              <p className="mt-2 font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] tracking-wide">
+              <p className="mt-2 font-['JetBrains_Mono',_monospace] text-xs text-muted tracking-wide">
                 {t("quran.surahHeader", {
                   name:
                     locale === "ar"
@@ -224,22 +224,22 @@ export default function QuranPage() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 opacity-80">
-              <div className="inline-flex items-center gap-1 bg-[#F0EEE7] rounded-full p-1">
+              <div className="inline-flex items-center gap-1 bg-subtle rounded-full p-1">
                 {(["mushaf", "verse"] as const).map((mode) => (
                   <button
                     key={mode}
                     onClick={() => setReadingMode(mode)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-['JetBrains_Mono',_monospace] text-xs transition-colors ${
                       readingMode === mode
-                        ? "bg-white text-[#1A1A1A] font-semibold"
-                        : "text-[#706F6C]"
+                        ? "bg-card text-ink font-semibold"
+                        : "text-muted"
                     }`}
                   >
                     <span
                       className={`w-2 h-2 rounded-full ${
                         readingMode === mode
-                          ? "bg-[#D4AF37]"
-                          : "border border-[#706F6C]"
+                          ? "bg-gold"
+                          : "border border-muted"
                       }`}
                     />
                     {mode === "mushaf"
@@ -249,17 +249,17 @@ export default function QuranPage() {
                 ))}
               </div>
 
-              <div className="flex items-center gap-2 font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C]">
+              <div className="flex items-center gap-2 font-['JetBrains_Mono',_monospace] text-xs text-muted">
                 {t("quran.fontSize")}
                 <button
                   onClick={() => setFontSize((f) => Math.max(20, f - 2))}
-                  className="w-6 h-6 rounded-full border border-[#ECEAE4] flex items-center justify-center hover:bg-[#F0EEE7]"
+                  className="w-6 h-6 rounded-full border border-line flex items-center justify-center hover:bg-subtle"
                 >
                   -
                 </button>
                 <button
                   onClick={() => setFontSize((f) => Math.min(48, f + 2))}
-                  className="w-6 h-6 rounded-full border border-[#ECEAE4] flex items-center justify-center hover:bg-[#F0EEE7]"
+                  className="w-6 h-6 rounded-full border border-line flex items-center justify-center hover:bg-subtle"
                 >
                   +
                 </button>
@@ -268,7 +268,7 @@ export default function QuranPage() {
               <select
                 value={arabicFont}
                 onChange={(e) => setArabicFont(e.target.value)}
-                className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] bg-transparent border border-[#ECEAE4] rounded-full px-3 py-1.5 outline-none"
+                className="font-['JetBrains_Mono',_monospace] text-xs text-muted bg-transparent border border-line rounded-full px-3 py-1.5 outline-none"
               >
                 {arabicFonts.map((font) => (
                   <option key={font} value={font}>
@@ -279,10 +279,10 @@ export default function QuranPage() {
 
               <button
                 onClick={() => setFocusMode(!focusMode)}
-                className={`px-3 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs transition-colors ${
+                className={`px-3 py-1.5 rounded-full border border-line font-['JetBrains_Mono',_monospace] text-xs transition-colors ${
                   focusMode
-                    ? "bg-[#1A1A1A] text-white"
-                    : "text-[#706F6C] hover:bg-[#F0EEE7]"
+                    ? "bg-inkbtn text-oninkbtn"
+                    : "text-muted hover:bg-subtle"
                 }`}
               >
                 {t("quran.readingMode")}
@@ -292,7 +292,7 @@ export default function QuranPage() {
             {readingMode === "mushaf" ? (
               <p
                 dir="rtl"
-                className="mt-20 mb-10 text-right text-[#1A1A1A]"
+                className="mt-20 mb-10 text-right text-ink"
                 style={{
                   fontFamily: arabicFont,
                   fontSize,
@@ -308,11 +308,11 @@ export default function QuranPage() {
                       key={ayah.number}
                       onClick={() => selectVerse(index)}
                       className={`relative cursor-pointer rounded-lg transition-colors [-webkit-box-decoration-break:clone] [box-decoration-break:clone] ${
-                        selectedVerse === index ? "bg-[#D4AF37]/15" : ""
+                        selectedVerse === index ? "bg-gold/15" : ""
                       }`}
                     >
                       {ayah.text}
-                      <span className="text-[#8B6F1E] mx-1">{`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}</span>{" "}
+                      <span className="text-golddeep mx-1">{`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}</span>{" "}
                       {popoverIndex === index && (
                         <>
                           {/* invisible overlay: clicking outside the popover closes it */}
@@ -323,14 +323,14 @@ export default function QuranPage() {
                             }}
                             className="fixed inset-0 z-20"
                           />
-                          <span className="absolute z-30 top-full start-0 mt-2 flex flex-col gap-1 rounded-xl border border-[#ECEAE4] bg-white p-2">
+                          <span className="absolute z-30 top-full start-0 mt-2 flex flex-col gap-1 rounded-xl border border-line bg-card p-2">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 playVerse(index);
                                 setPopoverIndex(null);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                              className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle"
                             >
                               {t("quran.listen")}
                             </button>
@@ -339,7 +339,7 @@ export default function QuranPage() {
                                 e.stopPropagation();
                                 openTafsir(index);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                              className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle"
                             >
                               {t("quran.showTafsir")}
                             </button>
@@ -359,12 +359,12 @@ export default function QuranPage() {
                     <div
                       key={ayah.number}
                       onClick={() => selectVerse(index)}
-                      className={`relative cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-[#ECEAE4] last:border-b-0 ${
-                        selectedVerse === index ? "bg-[#D4AF37]/10" : ""
+                      className={`relative cursor-pointer flex gap-6 py-7 px-4 -mx-4 rounded-2xl transition-colors border-b border-line last:border-b-0 ${
+                        selectedVerse === index ? "bg-gold/10" : ""
                       }`}
                     >
                       <div
-                        className="w-10 shrink-0 pt-2 text-[#8B6F1E] text-center"
+                        className="w-10 shrink-0 pt-2 text-golddeep text-center"
                         style={{ fontFamily: arabicFont }}
                       >
                         {`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}
@@ -373,7 +373,7 @@ export default function QuranPage() {
                       <div className="flex-1 min-w-0">
                         <p
                           dir="rtl"
-                          className="text-right text-[#1A1A1A]"
+                          className="text-right text-ink"
                           style={{
                             fontFamily: arabicFont,
                             fontSize,
@@ -394,14 +394,14 @@ export default function QuranPage() {
                               }}
                               className="fixed inset-0 z-20"
                             />
-                            <div className="absolute z-30 top-4 start-4 flex flex-col gap-1 rounded-xl border border-[#ECEAE4] bg-white p-2">
+                            <div className="absolute z-30 top-4 start-4 flex flex-col gap-1 rounded-xl border border-line bg-card p-2">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   playVerse(index);
                                   setPopoverIndex(null);
                                 }}
-                                className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                                className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle"
                               >
                                 {t("quran.listen")}
                               </button>
@@ -410,7 +410,7 @@ export default function QuranPage() {
                                   e.stopPropagation();
                                   openTafsir(index);
                                 }}
-                                className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                                className="rounded-lg px-3 py-1.5 text-start font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle"
                               >
                                 {t("quran.showTafsir")}
                               </button>
@@ -428,19 +428,19 @@ export default function QuranPage() {
               <button
                 onClick={() => setCurrentPage((p) => p - 1)}
                 disabled={currentPage === 1}
-                className="px-4 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7] disabled:opacity-40 disabled:hover:bg-transparent"
+                className="px-4 py-1.5 rounded-full border border-line font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 {t("quran.previous")}
               </button>
 
-              <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C]">
+              <span className="font-['JetBrains_Mono',_monospace] text-xs text-muted">
                 {t("quran.pageOf", { current: currentPage, total: totalPages })}
               </span>
 
               <button
                 onClick={() => setCurrentPage((p) => p + 1)}
                 disabled={currentPage === totalPages}
-                className="px-4 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7] disabled:opacity-40 disabled:hover:bg-transparent"
+                className="px-4 py-1.5 rounded-full border border-line font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle disabled:opacity-40 disabled:hover:bg-transparent"
               >
                 {t("quran.next")}
               </button>
@@ -449,21 +449,21 @@ export default function QuranPage() {
         </div>
 
         <div
-          className={`sticky bottom-0 inset-x-0 bg-white border-t border-[#ECEAE4] px-6 py-4 ${
+          className={`sticky bottom-0 inset-x-0 bg-card border-t border-line px-6 py-4 ${
             focusMode ? "hidden" : ""
           }`}
         >
           {activeVerse !== null && (
-            <div className="flex items-center justify-center gap-3 pb-3 mb-3 border-b border-[#ECEAE4]">
+            <div className="flex items-center justify-center gap-3 pb-3 mb-3 border-b border-line">
               <button
                 onClick={() => playVerse(activeVerse)}
-                className="px-4 py-1.5 rounded-full border border-[#ECEAE4] font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] hover:bg-[#F0EEE7]"
+                className="px-4 py-1.5 rounded-full border border-line font-['JetBrains_Mono',_monospace] text-xs text-ink hover:bg-subtle"
               >
                 {t("quran.listen")}
               </button>
               <Link
                 href={`/${locale}/chat-assistant`}
-                className="px-4 py-1.5 rounded-full bg-[#1A1A1A] font-['JetBrains_Mono',_monospace] text-xs text-white"
+                className="px-4 py-1.5 rounded-full bg-inkbtn font-['JetBrains_Mono',_monospace] text-xs text-oninkbtn"
               >
                 {t("quran.askChat")}
               </Link>
@@ -472,12 +472,12 @@ export default function QuranPage() {
 
           <div className="flex items-center gap-6">
             <div className="min-w-[160px] flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-[#D4AF37]" />
+              <div className="w-9 h-9 rounded-full bg-gold" />
               <div className="min-w-0">
-                <p className="font-['JetBrains_Mono',_monospace] text-xs text-[#1A1A1A] truncate">
+                <p className="font-['JetBrains_Mono',_monospace] text-xs text-ink truncate">
                   Mishary Al-Afasy
                 </p>
-                <p className="font-['JetBrains_Mono',_monospace] text-[11px] text-[#706F6C] truncate">
+                <p className="font-['JetBrains_Mono',_monospace] text-[11px] text-muted truncate">
                   {t("quran.verseLabel", {
                     n: verses[playingIndex]?.numberInSurah,
                   })}
@@ -489,13 +489,13 @@ export default function QuranPage() {
               <div className="flex items-center gap-6">
                 <button
                   onClick={() => setPlayingIndex((i) => Math.max(0, i - 1))}
-                  className="text-[#1A1A1A] hover:text-[#8B6F1E]"
+                  className="text-ink hover:text-golddeep"
                 >
                   <SkipBack size={18} />
                 </button>
                 <button
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="w-10 h-10 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center"
+                  className="w-10 h-10 rounded-full bg-inkbtn text-oninkbtn flex items-center justify-center"
                 >
                   {isPlaying ? <Pause size={18} /> : <Play size={18} />}
                 </button>
@@ -503,15 +503,15 @@ export default function QuranPage() {
                   onClick={() =>
                     setPlayingIndex((i) => Math.min(verses.length - 1, i + 1))
                   }
-                  className="text-[#1A1A1A] hover:text-[#8B6F1E]"
+                  className="text-ink hover:text-golddeep"
                 >
                   <SkipForward size={18} />
                 </button>
               </div>
 
-              <div className="w-full max-w-md h-1 rounded-full bg-[#ECEAE4] overflow-hidden">
+              <div className="w-full max-w-md h-1 rounded-full bg-line overflow-hidden">
                 <div
-                  className="h-full bg-[#D4AF37]"
+                  className="h-full bg-gold"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -522,8 +522,8 @@ export default function QuranPage() {
                 onClick={() => setRepeat((r) => !r)}
                 className={
                   repeat
-                    ? "text-[#8B6F1E]"
-                    : "text-[#706F6C] hover:text-[#8B6F1E]"
+                    ? "text-golddeep"
+                    : "text-muted hover:text-golddeep"
                 }
               >
                 <Repeat1 size={18} />
@@ -531,7 +531,7 @@ export default function QuranPage() {
               <select
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
-                className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] bg-transparent border border-[#ECEAE4] rounded-full px-2 py-1 outline-none"
+                className="font-['JetBrains_Mono',_monospace] text-xs text-muted bg-transparent border border-line rounded-full px-2 py-1 outline-none"
               >
                 <option value={1}>1x</option>
                 <option value={1.25}>1.25x</option>
@@ -544,16 +544,16 @@ export default function QuranPage() {
       </div>
 
       {tafsirOpen && (
-        <aside className="w-[380px] shrink-0 h-full overflow-y-auto border-s border-[#ECEAE4] bg-[#F9F7F2] p-6">
+        <aside className="w-[380px] shrink-0 h-full overflow-y-auto border-s border-line bg-paper p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
+            <h2 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-ink">
               {t("quran.tafsirTitle", {
                 n: verses[tafsirVerseIndex]?.numberInSurah,
               })}
             </h2>
             <button
               onClick={closeTafsir}
-              className="text-[#706F6C] hover:text-[#1A1A1A]"
+              className="text-muted hover:text-ink"
             >
               <X size={18} />
             </button>
@@ -566,8 +566,8 @@ export default function QuranPage() {
                 onClick={() => setTafsirTab(source.key)}
                 className={`px-3 py-1.5 rounded-full font-['JetBrains_Mono',_monospace] text-xs transition-colors ${
                   tafsirTab === source.key
-                    ? "bg-white text-[#1A1A1A] font-semibold border border-[#ECEAE4]"
-                    : "text-[#706F6C] hover:bg-[#F0EEE7]"
+                    ? "bg-card text-ink font-semibold border border-line"
+                    : "text-muted hover:bg-subtle"
                 }`}
               >
                 {source.label}
@@ -575,7 +575,7 @@ export default function QuranPage() {
             ))}
           </div>
 
-          <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm leading-loose text-[#706F6C]">
+          <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm leading-loose text-muted">
             {t("quran.tafsirPlaceholder", {
               source:
                 tafsirSources.find((s) => s.key === tafsirTab)?.label ?? "",

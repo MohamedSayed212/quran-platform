@@ -178,29 +178,29 @@ export default function Home() {
   const status = now && times ? getPrayerStatus(times, now) : null;
 
   return (
-    <div className="min-h-full bg-[#F9F7F2] px-6 py-8">
+    <div className="min-h-full bg-paper px-6 py-8">
       <div className="max-w-[1280px] mx-auto space-y-8">
         {/* Continue Your Journey + Prayer Times */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-[24px] border border-[#ECEAE4] p-7 md:p-8">
-            <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] tracking-wide">
+          <div className="lg:col-span-2 bg-card rounded-[24px] border border-line p-7 md:p-8">
+            <span className="font-['JetBrains_Mono',_monospace] text-xs text-muted tracking-wide">
               {t("dashboard.continueJourney")}
             </span>
-            <h2 className="mt-3 font-['Plus_Jakarta_Sans',_sans-serif] text-3xl font-semibold text-[#1A1A1A]">
+            <h2 className="mt-3 font-['Plus_Jakarta_Sans',_sans-serif] text-3xl font-semibold text-ink">
               {t("dashboard.journeySurah")}
             </h2>
-            <p className="mt-1 text-sm text-[#706F6C]">
+            <p className="mt-1 text-sm text-muted">
               {t("dashboard.verseLabel", { n: 23 })}
             </p>
 
             <div className="mt-8">
-              <div className="h-[3px] rounded-full bg-[#F0EEE7] overflow-hidden">
+              <div className="h-[3px] rounded-full bg-subtle overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#D4AF37]"
+                  className="h-full rounded-full bg-gold"
                   style={{ width: "62%" }}
                 />
               </div>
-              <div className="mt-3 flex items-center justify-between font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C]">
+              <div className="mt-3 flex items-center justify-between font-['JetBrains_Mono',_monospace] text-xs text-muted">
                 <span>{t("dashboard.completed", { percent: 62 })}</span>
                 <span>{t("dashboard.minRemaining", { min: 8 })}</span>
               </div>
@@ -210,29 +210,29 @@ export default function Home() {
               <div className="flex gap-3">
                 <Link
                   href={`/${locale}/quran`}
-                  className="px-5 py-2.5 rounded-full bg-[#D4AF37] text-[#1A1A1A] text-sm font-semibold"
+                  className="px-5 py-2.5 rounded-full bg-gold text-ongold text-sm font-semibold"
                 >
                   {t("dashboard.continueReading")}
                 </Link>
                 <Link
                   href={`/${locale}/audio`}
-                  className="px-5 py-2.5 rounded-full border border-[#ECEAE4] text-[#1A1A1A] text-sm font-semibold hover:bg-[#F0EEE7]"
+                  className="px-5 py-2.5 rounded-full border border-line text-ink text-sm font-semibold hover:bg-subtle"
                 >
                   {t("dashboard.continueListening")}
                 </Link>
               </div>
 
               <div className="flex items-center gap-2">
-                <button className="w-10 h-10 rounded-full border cursor-pointer border-[#ECEAE4] flex items-center justify-center text-[#1A1A1A] hover:bg-[#F0EEE7]">
+                <button className="w-10 h-10 rounded-full border cursor-pointer border-line flex items-center justify-center text-ink hover:bg-subtle">
                   <SkipBack size={16} />
                 </button>
                 <button
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="w-10 h-10 rounded-full bg-[#575757] cursor-pointer text-white flex items-center justify-center"
+                  className="w-10 h-10 rounded-full bg-slatebtn cursor-pointer text-oninkbtn flex items-center justify-center"
                 >
                   {isPlaying ? <Pause size={16} /> : <Play size={16} />}
                 </button>
-                <button className="w-10 h-10 rounded-full border cursor-pointer border-[#ECEAE4] flex items-center justify-center text-[#1A1A1A] hover:bg-[#F0EEE7]">
+                <button className="w-10 h-10 rounded-full border cursor-pointer border-line flex items-center justify-center text-ink hover:bg-subtle">
                   <SkipForward size={16} />
                 </button>
               </div>
@@ -240,9 +240,9 @@ export default function Home() {
           </div>
 
           {/* Prayer Times */}
-          <div className="bg-white rounded-[24px] border border-[#ECEAE4] p-6 flex flex-col">
+          <div className="bg-card rounded-[24px] border border-line p-6 flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
+              <h3 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-ink">
                 {t("dashboard.prayerTimes")}
               </h3>
               <div className="flex items-center gap-1">
@@ -252,8 +252,8 @@ export default function Home() {
                     onClick={() => selectCountry(c)}
                     className={`w-7 h-7 rounded-full flex items-center justify-center text-sm cursor-pointer ${
                       country === c
-                        ? "ring-1 ring-[#D4AF37] bg-[#F0EEE7]"
-                        : "hover:bg-[#F0EEE7]"
+                        ? "ring-1 ring-gold bg-subtle"
+                        : "hover:bg-subtle"
                     }`}
                   >
                     {countryConfig[c].flag}
@@ -270,21 +270,21 @@ export default function Home() {
                     <div
                       key={p.name}
                       className={`flex items-center justify-between px-3 py-2 rounded-lg ${
-                        isCurrent ? "bg-[#FBF3DC]" : ""
+                        isCurrent ? "bg-highlight" : ""
                       }`}
                     >
                       <span
                         className={`text-sm ${
                           isCurrent
-                            ? "font-semibold text-[#8B6F1E]"
-                            : "text-[#1A1A1A]"
+                            ? "font-semibold text-golddeep"
+                            : "text-ink"
                         }`}
                       >
                         {t(`prayers.${p.name}`)}
                       </span>
                       <span
                         className={`font-['JetBrains_Mono',_monospace] text-xs ${
-                          isCurrent ? "text-[#8B6F1E]" : "text-[#706F6C]"
+                          isCurrent ? "text-golddeep" : "text-muted"
                         }`}
                       >
                         {p.time
@@ -301,15 +301,15 @@ export default function Home() {
               )}
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[#ECEAE4]">
-              <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] tracking-wide">
+            <div className="mt-4 pt-4 border-t border-line">
+              <span className="font-['JetBrains_Mono',_monospace] text-xs text-muted tracking-wide">
                 {t("dashboard.nextPrayer")}
               </span>
               <div className="mt-1 flex items-center justify-between">
-                <span className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
+                <span className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-ink">
                   {status ? t(`prayers.${status.nextName}`) : "—"}
                 </span>
-                <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#8B6F1E]">
+                <span className="font-['JetBrains_Mono',_monospace] text-xs text-golddeep">
                   {status
                     ? t("dashboard.remaining", { time: status.remaining })
                     : "—"}
@@ -325,13 +325,13 @@ export default function Home() {
             <Link
               key={action.titleKey}
               href={`/${locale}${action.href}`}
-              className="bg-white rounded-[20px] border border-[#ECEAE4] p-5 transition-all   hover:border-[#bca249]"
+              className="bg-card rounded-[20px] border border-line p-5 transition-all   hover:border-goldhover"
             >
-              <action.icon size={20} className="text-[#D4AF37]" />
-              <h3 className="mt-3 font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
+              <action.icon size={20} className="text-gold" />
+              <h3 className="mt-3 font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-ink">
                 {t(action.titleKey)}
               </h3>
-              <p className="mt-1 text-sm text-[#706F6C]">
+              <p className="mt-1 text-sm text-muted">
                 {t(action.descriptionKey)}
               </p>
             </Link>
@@ -340,14 +340,14 @@ export default function Home() {
 
         {/* Bookmarks + Today's Verse */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1 bg-white rounded-[24px] border border-[#ECEAE4] p-6">
+          <div className="lg:col-span-1 bg-card rounded-[24px] border border-line p-6">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-[#1A1A1A]">
+              <h3 className="font-['Plus_Jakarta_Sans',_sans-serif] font-semibold text-ink">
                 {t("dashboard.bookmarks")}
               </h3>
               <Link
                 href={`/${locale}/bookmarks`}
-                className="font-['JetBrains_Mono',_monospace] text-xs text-[#8B6F1E] hover:underline"
+                className="font-['JetBrains_Mono',_monospace] text-xs text-golddeep hover:underline"
               >
                 {t("dashboard.viewAll")}
               </Link>
@@ -355,9 +355,9 @@ export default function Home() {
             {bookmarks.map((b) => (
               <div
                 key={`${b.surahEn}-${b.verse}`}
-                className="py-4 border-b border-[#ECEAE4] last:border-b-0"
+                className="py-4 border-b border-line last:border-b-0"
               >
-                <p className="text-sm font-semibold text-[#1A1A1A]">
+                <p className="text-sm font-semibold text-ink">
                   {t("dashboard.bookmarkVerse", {
                     surah: locale === "ar" ? b.surahAr : b.surahEn,
                     n: b.verse,
@@ -365,7 +365,7 @@ export default function Home() {
                 </p>
                 <p
                   dir="rtl"
-                  className="mt-1 text-right text-sm text-[#706F6C] truncate"
+                  className="mt-1 text-right text-sm text-muted truncate"
                 >
                   {b.preview}
                 </p>
@@ -373,30 +373,30 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="lg:col-span-2 bg-white rounded-[24px] border border-[#ECEAE4] p-8">
-            <span className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] tracking-wide">
+          <div className="lg:col-span-2 bg-card rounded-[24px] border border-line p-8">
+            <span className="font-['JetBrains_Mono',_monospace] text-xs text-muted tracking-wide">
               {t("dashboard.todaysVerse")}
             </span>
             <p
               dir="rtl"
-              className="mt-4 text-right text-2xl text-[#1A1A1A]"
+              className="mt-4 text-right text-2xl text-ink"
               style={{ fontFamily: "Amiri Quran", lineHeight: 2 }}
             >
               {dailyVerseText}
             </p>
-            <p className="mt-3 text-sm text-[#706F6C] italic">
+            <p className="mt-3 text-sm text-muted italic">
               {t("dashboard.dailyVerseCaption")}
             </p>
 
             <div className="mt-6 flex items-center gap-3">
-              <button className="px-5 py-2.5 rounded-full border border-[#ECEAE4] text-[#1A1A1A] text-sm font-semibold hover:bg-[#F0EEE7] flex items-center gap-2">
+              <button className="px-5 py-2.5 rounded-full border border-line text-ink text-sm font-semibold hover:bg-subtle flex items-center gap-2">
                 <MessageCircle size={16} />
                 {t("dashboard.readTafsir")}
               </button>
-              <button className="w-10 h-10 rounded-full border border-[#ECEAE4] flex items-center justify-center text-[#1A1A1A] hover:bg-[#F0EEE7]">
+              <button className="w-10 h-10 rounded-full border border-line flex items-center justify-center text-ink hover:bg-subtle">
                 <Play size={16} />
               </button>
-              <button className="w-10 h-10 rounded-full border border-[#ECEAE4] flex items-center justify-center text-[#1A1A1A] hover:bg-[#F0EEE7]">
+              <button className="w-10 h-10 rounded-full border border-line flex items-center justify-center text-ink hover:bg-subtle">
                 <Share2 size={16} />
               </button>
             </div>

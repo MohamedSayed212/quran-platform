@@ -15,7 +15,8 @@
   },
   "header": {
     "searchPlaceholder": "Search Surah, Verse or Topic...",
-    "switchLanguage": "التبديل إلى العربية"
+    "switchLanguage": "التبديل إلى العربية",
+    "themeToggle": "Toggle dark mode"
   },
   "user": {
     "name": "Abdullah",
