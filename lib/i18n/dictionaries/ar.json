@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "title": "منصة القرآن الكريم",
+    "description": "اقرأ واستمع وتدبّر القرآن الكريم مع التفسير والتلاوات الصوتية ومواقيت الصلاة."
+  },
+  "brand": "القرآن الكريم",
+  "nav": {
+    "dashboard": "الرئيسية",
+    "quran": "القرآن",
+    "tafsir": "التفسير",
+    "chatAssistant": "المساعد الذكي",
+    "audio": "الصوتيات",
+    "bookmarks": "الإشارات المرجعية",
+    "settings": "الإعدادات"
+  },
+  "header": {
+    "searchPlaceholder": "ابحث عن سورة أو آية أو موضوع...",
+    "switchLanguage": "Switch to English"
+  },
+  "user": {
+    "name": "عبد الله",
+    "tier": "عضو مميز"
+  },
+  "dashboard": {
+    "continueJourney": "واصل رحلتك",
+    "journeySurah": "سورة الكهف",
+    "verseLabel": "الآية {n}",
+    "completed": "اكتمل {percent}%",
+    "minRemaining": "متبقي {min} دقائق",
+    "continueReading": "متابعة القراءة",
+    "continueListening": "متابعة الاستماع",
+    "prayerTimes": "مواقيت الصلاة",
+    "nextPrayer": "الصلاة القادمة",
+    "remaining": "متبقي {time}",
+    "bookmarks": "الإشارات المرجعية",
+    "viewAll": "عرض الكل",
+    "bookmarkVerse": "{surah} · الآية {n}",
+    "todaysVerse": "آية اليوم",
+    "dailyVerseCaption": "آية الكرسي — البقرة ٢٥٥",
+    "readTafsir": "اقرأ التفسير",
+    "actions": {
+      "readQuranTitle": "اقرأ القرآن",
+      "readQuranDesc": "تابع من حيث توقفت",
+      "listenQuranTitle": "استمع إلى القرآن",
+      "listenQuranDesc": "تلاوات من كبار القراء",
+      "askTafsirTitle": "اسأل عن التفسير",
+      "askTafsirDesc": "افهم أي آية فوراً",
+      "bookmarksTitle": "الإشارات المرجعية",
+      "bookmarksDesc": "عد إلى آياتك المحفوظة"
+    }
+  },
+  "prayers": {
+    "Fajr": "الفجر",
+    "Dhuhr": "الظهر",
+    "Asr": "العصر",
+    "Maghrib": "المغرب",
+    "Isha": "العشاء",
+    "am": "ص",
+    "pm": "م"
+  },
+  "quran": {
+    "loading": "جارٍ تحميل القرآن...",
+    "loadError": "تعذر تحميل القرآن. يرجى المحاولة مرة أخرى لاحقاً.",
+    "versesCount": "{count} آية",
+    "surahHeader": "{name} · {count} آية",
+    "mushafView": "عرض المصحف",
+    "verseView": "عرض الآيات",
+    "fontSize": "حجم الخط",
+    "readingMode": "وضع القراءة",
+    "listen": "استماع",
+    "showTafsir": "عرض التفسير",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageOf": "صفحة {current} من {total}",
+    "askChat": "اسأل المساعد",
+    "verseLabel": "الآية {n}",
+    "tafsirTitle": "التفسير · الآية {n}",
+    "tafsirPlaceholder": "سيظهر هنا تفسير {source} لهذه الآية."
+  },
+  "pages": {
+    "quran": "القرآن",
+    "tafsir": "التفسير",
+    "chatAssistant": "المساعد الذكي",
+    "audio": "الصوتيات",
+    "bookmarks": "الإشارات المرجعية",
+    "settings": "الإعدادات"
+  }
+}

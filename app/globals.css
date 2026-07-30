@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Arabic UI: prefer the Amiri face loaded via next/font */
+[dir="rtl"] body {
+  font-family: var(--font-amiri), var(--font-geist-sans), ui-sans-serif,
+    system-ui, sans-serif;
+}
