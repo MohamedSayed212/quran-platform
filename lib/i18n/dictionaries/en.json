@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "title": "Al-Qur'an Platform",
+    "description": "Read, listen to, and understand the Holy Quran with tafsir, audio recitations, and prayer times."
+  },
+  "brand": "Al-Qur'an",
+  "nav": {
+    "dashboard": "Dashboard",
+    "quran": "Quran",
+    "tafsir": "Tafsir",
+    "chatAssistant": "Chat Assistant",
+    "audio": "Audio",
+    "bookmarks": "Bookmarks",
+    "settings": "Settings"
+  },
+  "header": {
+    "searchPlaceholder": "Search Surah, Verse or Topic...",
+    "switchLanguage": "التبديل إلى العربية"
+  },
+  "user": {
+    "name": "Abdullah",
+    "tier": "Premium Member"
+  },
+  "dashboard": {
+    "continueJourney": "CONTINUE YOUR JOURNEY",
+    "journeySurah": "Surah Al-Kahf",
+    "verseLabel": "Verse {n}",
+    "completed": "{percent}% completed",
+    "minRemaining": "{min} min remaining",
+    "continueReading": "Continue Reading",
+    "continueListening": "Continue Listening",
+    "prayerTimes": "Prayer Times",
+    "nextPrayer": "NEXT PRAYER",
+    "remaining": "{time} Remaining",
+    "bookmarks": "Bookmarks",
+    "viewAll": "View All",
+    "bookmarkVerse": "{surah} · Verse {n}",
+    "todaysVerse": "TODAY'S VERSE",
+    "dailyVerseCaption": "\"Allah! There is no deity except Him, the Ever-Living, the Sustainer of existence.\" — Al-Baqarah 255",
+    "readTafsir": "Read Tafsir",
+    "actions": {
+      "readQuranTitle": "Read Quran",
+      "readQuranDesc": "Continue from where you left off",
+      "listenQuranTitle": "Listen to Quran",
+      "listenQuranDesc": "Recitations from top reciters",
+      "askTafsirTitle": "Ask For Tafsir",
+      "askTafsirDesc": "Understand any verse instantly",
+      "bookmarksTitle": "Bookmarks",
+      "bookmarksDesc": "Return to your saved verses"
+    }
+  },
+  "prayers": {
+    "Fajr": "Fajr",
+    "Dhuhr": "Dhuhr",
+    "Asr": "Asr",
+    "Maghrib": "Maghrib",
+    "Isha": "Isha",
+    "am": "AM",
+    "pm": "PM"
+  },
+  "quran": {
+    "loading": "Loading the Quran...",
+    "loadError": "Could not load the Quran. Please try again later.",
+    "versesCount": "{count} verses",
+    "surahHeader": "{name} · {count} VERSES",
+    "mushafView": "Mushaf View",
+    "verseView": "Verse View",
+    "fontSize": "Font Size",
+    "readingMode": "Reading Mode",
+    "listen": "Listen",
+    "showTafsir": "Show Tafsir",
+    "previous": "< Previous",
+    "next": "Next >",
+    "pageOf": "Page {current} of {total}",
+    "askChat": "Ask Chat",
+    "verseLabel": "Verse {n}",
+    "tafsirTitle": "Tafsir · Verse {n}",
+    "tafsirPlaceholder": "{source} tafsir for this verse will appear here."
+  },
+  "pages": {
+    "quran": "Quran",
+    "tafsir": "Tafsir",
+    "chatAssistant": "Chat Assistant",
+    "audio": "Audio",
+    "bookmarks": "Bookmarks",
+    "settings": "Settings"
+  }
+}
