@@ -47,7 +47,7 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
       <div
         className={`fixed md:static inset-y-0 start-0 z-40 w-[260px] ${
           collapsed ? "md:w-[72px]" : "md:w-[260px]"
-        } shrink-0 h-full bg-[#F9F7F2] border-e border-[#ECEAE4] flex flex-col transition-all duration-300 ${
+        } shrink-0 h-full bg-paper border-e border-line flex flex-col transition-all duration-300 ${
           open
             ? "translate-x-0"
             : // Off-canvas only on mobile; on desktop (md+) the sidebar is
@@ -59,13 +59,13 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
       >
         <div className="h-20 flex items-center justify-between px-6">
           {!collapsed && (
-            <span className="font-['Plus_Jakarta_Sans',_sans-serif] text-xl font-bold text-[#1A1A1A]">
+            <span className="font-['Plus_Jakarta_Sans',_sans-serif] text-xl font-bold text-ink">
               {t("brand")}
             </span>
           )}
           <button
             onClick={onClose}
-            className="md:hidden text-[#706F6C] hover:text-[#1A1A1A]"
+            className="md:hidden text-muted hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -88,20 +88,20 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
                   collapsed ? "justify-center px-0" : "gap-3 ps-5 pe-4"
                 } ${
                   isActive
-                    ? "text-[#8B6F1E] font-semibold"
-                    : "text-black/80 hover:bg-[#F0EEE7]"
+                    ? "text-golddeep font-semibold"
+                    : "text-ink/80 hover:bg-subtle"
                 }`}
               >
                 {isActive && (
                   <span
                     className={`absolute ${
                       collapsed ? "start-1" : "start-0"
-                    } top-1/2 -translate-y-1/2 h-8 w-[3px] rounded-full bg-[#8B6F1E]`}
+                    } top-1/2 -translate-y-1/2 h-8 w-[3px] rounded-full bg-golddeep`}
                   />
                 )}
                 <Icon
                   size={18}
-                  className={isActive ? "text-[#6f5918]" : "text-[#706F6C]"}
+                  className={isActive ? "text-golddeep" : "text-muted"}
                 />
                 {!collapsed && label}
               </Link>
@@ -109,21 +109,21 @@ const SideBar = ({ open, onClose, collapsed }: SideBarProps) => {
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#ECEAE4]">
+        <div className="p-4 border-t border-line">
           <div
             className={`flex items-center gap-3 px-2 py-2 ${
               collapsed ? "justify-center" : ""
             }`}
           >
-            <div className="w-9 h-9 rounded-full bg-[#D4AF37] flex items-center justify-center text-white shrink-0">
+            <div className="w-9 h-9 rounded-full bg-gold flex items-center justify-center text-white shrink-0">
               <User size={18} />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm font-semibold text-[#1A1A1A] truncate">
+                <p className="font-['Plus_Jakarta_Sans',_sans-serif] text-sm font-semibold text-ink truncate">
                   {t("user.name")}
                 </p>
-                <p className="font-['JetBrains_Mono',_monospace] text-xs text-[#706F6C] truncate">
+                <p className="font-['JetBrains_Mono',_monospace] text-xs text-muted truncate">
                   {t("user.tier")}
                 </p>
               </div>

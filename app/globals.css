@@ -1,5 +1,62 @@
 @import "tailwindcss";
 
+/*
+ * Semantic color tokens backed by runtime CSS variables, so the whole UI
+ * flips between light and dark by toggling `.dark` on <html> — no per-class
+ * dark: variants needed. `@theme inline` makes the generated utilities
+ * reference the variables directly.
+ */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-golddeep: var(--golddeep);
+  --color-goldhover: var(--goldhover);
+  --color-highlight: var(--highlight);
+  --color-inkbtn: var(--inkbtn);
+  --color-oninkbtn: var(--oninkbtn);
+  --color-slatebtn: var(--slatebtn);
+  --color-ongold: var(--ongold);
+}
+
+:root {
+  --paper: #f9f7f2;
+  --card: #ffffff;
+  --line: #eceae4;
+  --subtle: #f0eee7;
+  --ink: #1a1a1a;
+  --muted: #706f6c;
+  --gold: #d4af37;
+  --golddeep: #8b6f1e;
+  --goldhover: #bca249;
+  --highlight: #fbf3dc;
+  --inkbtn: #1a1a1a;
+  --oninkbtn: #ffffff;
+  --slatebtn: #575757;
+  --ongold: #1a1a1a;
+}
+
+.dark {
+  --paper: #16130e;
+  --card: #211c15;
+  --line: #3a3327;
+  --subtle: #2c261c;
+  --ink: #efebe1;
+  --muted: #a8a195;
+  --gold: #d4af37;
+  --golddeep: #c9a227;
+  --goldhover: #c9a227;
+  --highlight: #3b321a;
+  --inkbtn: #efebe1;
+  --oninkbtn: #1a1a1a;
+  --slatebtn: #d8d3c8;
+  --ongold: #1a1a1a;
+}
+
 body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }

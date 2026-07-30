@@ -17,7 +17,7 @@ export default async function StubPage({ params, titleKey }: StubPageProps) {
   const dictionary = await getDictionary(locale);
 
   return (
-    <div className="flex h-full items-center justify-center bg-[#F9F7F2] font-['JetBrains_Mono',_monospace] text-sm text-[#706F6C]">
+    <div className="flex h-full items-center justify-center bg-paper font-['JetBrains_Mono',_monospace] text-sm text-muted">
       {dictionary.pages[titleKey]}
     </div>
   );

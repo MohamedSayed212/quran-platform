@@ -15,7 +15,8 @@
   },
   "header": {
     "searchPlaceholder": "ابحث عن سورة أو آية أو موضوع...",
-    "switchLanguage": "Switch to English"
+    "switchLanguage": "Switch to English",
+    "themeToggle": "تبديل الوضع الليلي"
   },
   "user": {
     "name": "عبد الله",
