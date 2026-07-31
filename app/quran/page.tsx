@@ -20,8 +20,6 @@ const tafsirSources = [
   { key: "muyassar", label: "Al-Muyassar" },
 ];
 
-// an ayah with its surah info attached, so a Mushaf page (which can span
-// more than one surah) still knows which surah each of its ayahs belongs to
 type PageAyah = Ayah & {
   surahNumber: number;
   surahName: string;
@@ -29,19 +27,15 @@ type PageAyah = Ayah & {
 };
 
 export default function QuranPage() {
-  // "Reading Mode" hides the sidebar (in AppShell) and this page's bottom player
   const { readingMode: focusMode, setReadingMode: setFocusMode } =
     useContext(ReadingModeContext);
-  // Quran data from the API
   const [surahs, setSurahs] = useState<Surah[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  // the real Mushaf page number (1-604), taken from the API's ayah.page field
   const [currentPage, setCurrentPage] = useState(1);
   const [prevPage, setPrevPage] = useState(1);
   const [pageInput, setPageInput] = useState("");
   const [sidebarQuery, setSidebarQuery] = useState("");
-  // marks the top of the reading area so we can scroll back up to it
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,7 +56,6 @@ export default function QuranPage() {
   const [arabicFont, setArabicFont] = useState(arabicFonts[0].value);
 
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
-  // which verse's popover (Listen / Show Tafsir) is open, if any
   const [popoverIndex, setPopoverIndex] = useState<number | null>(null);
 
   const [tafsirOpen, setTafsirOpen] = useState(false);
@@ -353,18 +346,20 @@ export default function QuranPage() {
             {readingMode === "mushaf" ? (
               <p
                 dir="rtl"
-                className="mt-20 mb-10 text-right text-[var(--quran-text)]"
+                className="mt-20 mb-10 mx-auto max-w-[700px] text-[var(--quran-text)]"
                 style={{
                   fontFamily: arabicFont,
                   fontSize,
                   lineHeight: 2.4,
-                  letterSpacing: "0.01em",
+                  textAlign: "justify",
+                  textAlignLast: "center",
                 }}
               >
                 {pageAyahs.map((ayah, index) => {
                   // a Mushaf page can start a new surah partway through -
                   // show its name inline, like a real Mushaf does
-                  const showSurahHeading = index > 0 && ayah.numberInSurah === 1;
+                  const showSurahHeading =
+                    index > 0 && ayah.numberInSurah === 1;
                   return (
                     <span key={ayah.number}>
                       {showSurahHeading && (
@@ -384,40 +379,40 @@ export default function QuranPage() {
                         }`}
                       >
                         {ayah.text}
-                      <span className="text-[var(--accent)] mx-1">{`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}</span>{" "}
-                      {popoverIndex === index && (
-                        <>
-                          {/* invisible overlay: clicking outside the popover closes it */}
-                          <span
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPopoverIndex(null);
-                            }}
-                            className="fixed inset-0 z-20"
-                          />
-                          <span className="absolute z-30 top-full left-0 mt-2 flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
-                            <button
+                        <span className="text-[var(--accent)] mx-1">{`${ayah.numberInSurah.toLocaleString("ar-EG")}`}</span>{" "}
+                        {popoverIndex === index && (
+                          <>
+                            {/* invisible overlay: clicking outside the popover closes it */}
+                            <span
                               onClick={(e) => {
                                 e.stopPropagation();
-                                playVerse(index);
                                 setPopoverIndex(null);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
-                            >
-                              Listen
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openTafsir(index);
-                              }}
-                              className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
-                            >
-                              Show Tafsir
-                            </button>
-                          </span>
-                        </>
-                      )}
+                              className="fixed inset-0 z-20"
+                            />
+                            <span className="absolute z-30 top-full left-0 mt-2 flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  playVerse(index);
+                                  setPopoverIndex(null);
+                                }}
+                                className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
+                              >
+                                Listen
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openTafsir(index);
+                                }}
+                                className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
+                              >
+                                Show Tafsir
+                              </button>
+                            </span>
+                          </>
+                        )}
                       </span>
                     </span>
                   );
@@ -448,61 +443,61 @@ export default function QuranPage() {
                             : ""
                         }`}
                       >
-                      <div
-                        className="w-10 shrink-0 pt-2 text-[var(--accent)] text-center"
-                        style={{ fontFamily: arabicFont }}
-                      >
-                        {`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <p
-                          dir="rtl"
-                          className="text-right text-[var(--quran-text)]"
-                          style={{
-                            fontFamily: arabicFont,
-                            fontSize,
-                            lineHeight: 2.4,
-                            letterSpacing: "0.01em",
-                          }}
+                        <div
+                          className="w-10 shrink-0 pt-2 text-[var(--accent)] text-center"
+                          style={{ fontFamily: arabicFont }}
                         >
-                          {ayah.text}
-                        </p>
+                          {`﴿${ayah.numberInSurah.toLocaleString("ar-EG")}﴾`}
+                        </div>
 
-                        {popoverIndex === index && (
-                          <>
-                            {/* invisible overlay: clicking outside the popover closes it */}
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setPopoverIndex(null);
-                              }}
-                              className="fixed inset-0 z-20"
-                            />
-                            <div className="absolute z-30 top-4 left-4 flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
-                              <button
+                        <div className="flex-1 min-w-0">
+                          <p
+                            dir="rtl"
+                            className="text-right text-[var(--quran-text)]"
+                            style={{
+                              fontFamily: arabicFont,
+                              fontSize,
+                              lineHeight: 2.4,
+                              letterSpacing: "0.01em",
+                            }}
+                          >
+                            {ayah.text}
+                          </p>
+
+                          {popoverIndex === index && (
+                            <>
+                              {/* invisible overlay: clicking outside the popover closes it */}
+                              <div
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  playVerse(index);
                                   setPopoverIndex(null);
                                 }}
-                                className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
-                              >
-                                Listen
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openTafsir(index);
-                                }}
-                                className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
-                              >
-                                Show Tafsir
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                                className="fixed inset-0 z-20"
+                              />
+                              <div className="absolute z-30 top-4 left-4 flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    playVerse(index);
+                                    setPopoverIndex(null);
+                                  }}
+                                  className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
+                                >
+                                  Listen
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openTafsir(index);
+                                  }}
+                                  className="rounded-lg px-3 py-1.5 text-left font-['JetBrains_Mono',_monospace] text-xs text-[var(--text-primary)] hover:bg-[var(--hover)]"
+                                >
+                                  Show Tafsir
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
