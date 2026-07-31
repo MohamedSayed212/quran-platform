@@ -218,10 +218,10 @@ export default function QuranPage() {
   }
 
   return (
-    <div className="flex bg-[var(--background)] h-full">
+    <div className="flex bg-[var(--background)] h-screen overflow-hidden">
       {!focusMode && (
-        <aside className="w-[240px] shrink-0 h-full overflow-y-auto border-r border-[var(--border)] p-2">
-          <div className="sticky top-0 z-10 bg-[var(--background)] pb-2">
+        <aside className="w-[240px] shrink-0 h-screen border-r border-[var(--border)] flex flex-col">
+          <div className="sticky top-0 p-2 mt-1 mb-1 z-10 bg-[var(--background)] pb-2">
             <div className="relative">
               <Search
                 size={13}
@@ -235,30 +235,31 @@ export default function QuranPage() {
               />
             </div>
           </div>
-
-          {filteredSurahs.map((item) => (
-            <button
-              key={item.number}
-              onClick={() => selectSurah(item.number)}
-              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[14px] text-left transition-colors ${
-                item.number === activeSurahNumber
-                  ? "bg-[var(--verse-highlight)]"
-                  : "hover:bg-[var(--hover)]"
-              }`}
-            >
-              <span className="font-['JetBrains_Mono',_monospace] text-[11px] text-[var(--accent)] w-5 shrink-0">
-                {item.number}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm text-[var(--text-primary)] truncate">
-                  {item.englishName}
+          <div className="flex-1 overflow-y-auto p-2">
+            {filteredSurahs.map((item) => (
+              <button
+                key={item.number}
+                onClick={() => selectSurah(item.number)}
+                className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-[14px] text-left transition-colors ${
+                  item.number === activeSurahNumber
+                    ? "bg-[var(--verse-highlight)]"
+                    : "hover:bg-[var(--hover)]"
+                }`}
+              >
+                <span className="font-['JetBrains_Mono',_monospace] text-[11px] text-[var(--accent)] w-5 shrink-0">
+                  {item.number}
                 </span>
-                <span className="block font-['JetBrains_Mono',_monospace] text-[11px] text-[var(--text-secondary)]">
-                  {item.ayahs.length} verses
+                <span className="min-w-0">
+                  <span className="block text-sm text-[var(--text-primary)] truncate">
+                    {item.englishName}
+                  </span>
+                  <span className="block font-['JetBrains_Mono',_monospace] text-[11px] text-[var(--text-secondary)]">
+                    {item.ayahs.length} verses
+                  </span>
                 </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </aside>
       )}
 
@@ -352,7 +353,7 @@ export default function QuranPage() {
                   fontSize,
                   lineHeight: 2.4,
                   textAlign: "justify",
-                  textAlignLast: "center",
+                  textAlignLast: "right",
                 }}
               >
                 {pageAyahs.map((ayah, index) => {
@@ -363,12 +364,14 @@ export default function QuranPage() {
                   return (
                     <span key={ayah.number}>
                       {showSurahHeading && (
-                        <span
-                          className="block my-6 text-center text-2xl font-semibold text-[var(--accent)]"
-                          style={{ fontFamily: arabicFont }}
-                        >
-                          {ayah.surahName}
-                        </span>
+                        <div className="flex justify-center my-6">
+                          <span
+                            className="block my-6  text-center text-4xl font-semibold text-[var(--quran-text)]"
+                            style={{ fontFamily: arabicFont }}
+                          >
+                            {ayah.surahName}
+                          </span>
+                        </div>
                       )}
                       <span
                         onClick={() => selectVerse(index)}
