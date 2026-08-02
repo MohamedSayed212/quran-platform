@@ -26,16 +26,14 @@ export default function MushafView({
   onClosePopover,
 }: MushafViewProps) {
   return (
-    <p
+    <div
       dir="rtl"
       lang="ar"
-      className="mt-17 mb-10 mx-auto max-w-[700px] text-[var(--quran-text)]"
+      className="mt-17 mb-10 mx-auto max-w-[700px] text-right text-[var(--quran-text)]"
       style={{
         fontFamily: arabicFont,
         fontSize,
         lineHeight: 2.4,
-        textAlign: "justify",
-        textAlignLast: "right",
       }}
     >
       {pageAyahs.map((ayah, index) => {
@@ -75,8 +73,10 @@ export default function MushafView({
             )}
             <span
               onClick={() => onSelectVerse(index)}
-              className={`relative cursor-pointer rounded-lg transition-colors [-webkit-box-decoration-break:clone] [box-decoration-break:clone] ${
-                selectedVerse === index ? "bg-[var(--verse-highlight)]" : ""
+              className={`relative cursor-pointer rounded-lg transition-colors ${
+                selectedVerse === index
+                  ? "bg-[var(--verse-highlight)] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]"
+                  : ""
               }`}
             >
               {displayText}
@@ -96,6 +96,6 @@ export default function MushafView({
           </span>
         );
       })}
-    </p>
+    </div>
   );
 }

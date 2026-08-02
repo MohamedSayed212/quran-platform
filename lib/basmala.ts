@@ -13,39 +13,56 @@ function isIgnorable(code: number): boolean {
   );
 }
 
-function normalizeChar(ch: string): string | null {
-  const code = ch.codePointAt(0)!;
+// Reduces a UTF-16 code unit to the bare code point used for comparison:
+// diacritics/invisible marks become null, whitespace becomes a plain space,
+// and every alef variant (hamza above/below, madda, wasla) counts as plain
+// alef. Never touches or reconstructs the original string.
+function normalizeCode(code: number): number | null {
   if (isIgnorable(code)) return null;
-  if (/\s/.test(ch)) return " ";
-  if ("أإآٱ".includes(ch)) return "ا";
-  return ch;
+  if (code === 0x09 || code === 0x0a || code === 0x0d || code === 0x20) return 0x20;
+  if (code === 0x0623 || code === 0x0625 || code === 0x0622 || code === 0x0671) return 0x0627;
+  return code;
 }
 
-const BASMALA_SKELETON = Array.from(BASMALA)
-  .map(normalizeChar)
-  .filter((ch): ch is string => ch !== null && ch !== " ")
-  .join("");
+function buildSkeleton(str: string): number[] {
+  const skeleton: number[] = [];
+  for (let i = 0; i < str.length; i++) {
+    const normalized = normalizeCode(str.charCodeAt(i));
+    if (normalized !== null && normalized !== 0x20) skeleton.push(normalized);
+  }
+  return skeleton;
+}
 
+const BASMALA_SKELETON = buildSkeleton(BASMALA);
+
+// Finds where the Basmala ends inside `text` by scanning code units with a
+// plain index - no split(), Array.from(), spread, or per-character mapping
+// ever touches the ayah text itself, so the string reaching the DOM is
+// always an untouched, contiguous slice of the original.
 function matchBasmalaEnd(text: string): number | null {
-  const chars = Array.from(text);
   let skeletonIndex = 0;
   let i = 0;
-  for (; i < chars.length && skeletonIndex < BASMALA_SKELETON.length; i++) {
-    const normalized = normalizeChar(chars[i]);
-    if (normalized === null || normalized === " ") continue;
+  for (; i < text.length && skeletonIndex < BASMALA_SKELETON.length; i++) {
+    const normalized = normalizeCode(text.charCodeAt(i));
+    if (normalized === null || normalized === 0x20) continue;
     if (normalized !== BASMALA_SKELETON[skeletonIndex]) return null;
     skeletonIndex++;
   }
   if (skeletonIndex < BASMALA_SKELETON.length) return null;
 
-  while (i < chars.length) {
-    const normalized = normalizeChar(chars[i]);
-    if (normalized !== null && normalized !== " ") break;
+  while (i < text.length) {
+    const normalized = normalizeCode(text.charCodeAt(i));
+    if (normalized !== null && normalized !== 0x20) break;
     i++;
   }
-  return chars.slice(0, i).join("").length;
+  return i;
 }
 
+// Strips a leading Basmala from an ayah's text so it can be shown once,
+// separately, above the ayah - matching how a real Mushaf prints it.
+// Returns the text unchanged if it doesn't start with the Basmala, or if the
+// ayah IS just the Basmala itself (Al-Fatiha's first ayah), since there is
+// nothing left to show as a separate verse in that case.
 export function stripBasmala(text: string): string {
   const end = matchBasmalaEnd(text);
   if (end === null) return text;
